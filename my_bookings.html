@@ -1,0 +1,620 @@
+<!-- Transporter my bookings code(by clicking on the "my bookings" button this code is executed and it will open that in new tab) -->
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Bookings – Kisan Setu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0d0f14;
+      --surface:  #151820;
+      --surface2: #1c2030;
+      --surface3: #232b3e;
+      --border:   rgba(255,255,255,0.07);
+      --border2:  rgba(255,255,255,0.13);
+      --orange:   #f97316;
+      --orange-d: #c95d0e;
+      --orange-g: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
+      --text:     #f0f2f7;
+      --muted:    #7a8196;
+      --muted2:   #9aa0b4;
+      --danger:   #f43f5e;
+      --success:  #22c55e;
+      --radius:   10px;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 80% 10%, rgba(249,115,22,0.07) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 35% at 15% 85%, rgba(249,115,22,0.04) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(21,24,32,0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border2);
+      padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .topbar-icon {
+      width: 36px; height: 36px;
+      background: var(--orange-g);
+      border-radius: 9px;
+      display: grid; place-items: center;
+      font-size: 18px;
+      box-shadow: 0 3px 12px rgba(249,115,22,0.3);
+      flex-shrink: 0;
+    }
+    .topbar-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -.01em;
+    }
+    .topbar-sub {
+      font-size: .7rem;
+      color: var(--orange);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .btn-refresh {
+      padding: 8px 16px;
+      border: 1.5px solid var(--border2);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--muted2);
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: .82rem; cursor: pointer;
+      transition: all .2s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .btn-refresh:hover { border-color: var(--orange); color: var(--orange); }
+    .btn-back {
+      padding: 8px 16px;
+      border: none;
+      border-radius: var(--radius);
+      background: rgba(249,115,22,0.12);
+      color: var(--orange);
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: .82rem; font-weight: 500; cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-back:hover { background: rgba(249,115,22,0.22); }
+
+    /* ── MAIN CONTENT ── */
+    .main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+      position: relative; z-index: 1;
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      margin-bottom: 24px;
+    }
+    .page-header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -.02em;
+      margin-bottom: 6px;
+    }
+    .page-header p {
+      font-size: .86rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ── STAT ROW ── */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      text-align: center;
+    }
+    .stat-box .s-val {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+    }
+    .stat-box .s-lbl {
+      font-size: .68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-top: 4px;
+    }
+    .stat-box.orange .s-val { color: var(--orange); }
+    .stat-box.green  .s-val { color: var(--success); }
+    .stat-box.new    .s-val { color: #fb923c; }
+
+    /* ── FILTER TABS ── */
+    .filter-tabs {
+      display: flex; gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .filter-tab {
+      padding: 7px 18px;
+      border: 1.5px solid var(--border2);
+      border-radius: 30px;
+      background: transparent;
+      color: var(--muted2);
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: .82rem;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .filter-tab:hover { border-color: var(--orange); color: var(--orange); }
+    .filter-tab.active {
+      background: rgba(249,115,22,0.14);
+      border-color: var(--orange);
+      color: var(--orange);
+      font-weight: 500;
+    }
+
+    /* ── LOADING / ERROR / EMPTY ── */
+    .state-box {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      padding: 60px 30px;
+      text-align: center;
+    }
+    .state-box .state-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .state-box .state-title { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .state-box .state-sub   { font-size: .84rem; color: var(--muted); line-height: 1.5; }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--border2);
+      border-top-color: var(--orange);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      margin: 0 auto 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── BOOKING CARDS ── */
+    .bookings-list { display: flex; flex-direction: column; gap: 16px; }
+
+    .booking-card {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 16px;
+      padding: 20px 22px;
+      position: relative;
+      transition: border-color .2s, box-shadow .2s;
+      overflow: hidden;
+    }
+    .booking-card::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 4px;
+      border-radius: 4px 0 0 4px;
+    }
+    .booking-card.status-booked::before   { background: var(--orange); }
+    .booking-card.status-delivered::before { background: var(--success); }
+    .booking-card.status-cancelled::before { background: var(--danger); }
+    .booking-card:hover {
+      border-color: rgba(249,115,22,0.35);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.25);
+    }
+
+    /* NEW dot for unread */
+    .new-dot {
+      position: absolute; top: 16px; right: 16px;
+      width: 9px; height: 9px;
+      background: var(--orange);
+      border-radius: 50%;
+      box-shadow: 0 0 6px rgba(249,115,22,0.6);
+    }
+
+    /* Card top row */
+    .card-top {
+      display: flex; align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px; margin-bottom: 14px;
+    }
+    .card-booking-id {
+      font-size: .68rem; color: var(--muted);
+      letter-spacing: .06em; margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    .card-crop {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .card-qty {
+      font-size: .82rem;
+      color: var(--muted2);
+      margin-top: 2px;
+    }
+    .status-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 12px; border-radius: 20px;
+      font-size: .72rem; font-weight: 600;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .status-chip::before { content: '●'; font-size: .45rem; }
+    .status-chip.booked    { background: rgba(249,115,22,0.12); color: #fb923c; border: 1px solid rgba(249,115,22,0.25); }
+    .status-chip.delivered { background: rgba(34,197,94,0.10);  color: #4ade80; border: 1px solid rgba(34,197,94,0.25); }
+    .status-chip.cancelled { background: rgba(244,63,94,0.10);  color: #fb7185; border: 1px solid rgba(244,63,94,0.25); }
+
+    /* Route row */
+    .card-route {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: .84rem;
+    }
+    .route-place { flex: 1; }
+    .route-place .rp-label { font-size: .65rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+    .route-place .rp-name  { color: var(--text); font-weight: 500; }
+    .route-arrow { color: var(--orange); font-size: 1rem; flex-shrink: 0; }
+    .route-dist  { font-size: .75rem; color: var(--muted); background: var(--surface3); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+
+    /* Details grid */
+    .card-details {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .detail-item .di-label { font-size: .65rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+    .detail-item .di-val   { font-size: .82rem; color: var(--text); font-weight: 500; }
+    .detail-item .di-val.fare { color: var(--orange); font-weight: 700; }
+
+    /* Dealer info */
+    .card-dealer {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: .82rem;
+    }
+    .card-dealer .dealer-icon { font-size: 1.1rem; }
+    .card-dealer .dealer-name { color: var(--text); font-weight: 500; }
+    .card-dealer .dealer-phone { color: var(--orange); margin-left: auto; font-weight: 500; }
+
+    /* Notes */
+    .card-notes {
+      margin-top: 10px;
+      font-size: .78rem;
+      color: var(--muted2);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      line-height: 1.5;
+    }
+
+    /* Delivered info */
+    .card-delivered-info {
+      margin-top: 10px;
+      font-size: .78rem;
+      color: #4ade80;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* Card date */
+    .card-date {
+      font-size: .7rem;
+      color: var(--muted);
+      margin-top: 10px;
+      text-align: right;
+    }
+
+    @media(max-width: 640px) {
+      .stat-row    { grid-template-columns: 1fr 1fr; }
+      .card-details { grid-template-columns: 1fr 1fr; }
+      .card-route   { flex-wrap: wrap; }
+    }
+    @media(max-width: 420px) {
+      .topbar { padding: 0 14px; }
+      .main   { padding: 20px 14px 50px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-icon">🚛</div>
+    <div>
+      <div class="topbar-title">My Bookings</div>
+      <div class="topbar-sub">Kisan Setu · Transporter</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="btn-refresh" onclick="loadBookings()">↻ Refresh</button>
+    <button class="btn-back" onclick="window.close()">✕ Close Tab</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <h1>📋 My Bookings &amp; Notifications</h1>
+    <p>All active bookings, completed deliveries, and new dealer requests — in one place.</p>
+  </div>
+
+  <!-- STAT ROW — populated by JS -->
+  <div class="stat-row" id="statRow">
+    <div class="stat-box orange"><div class="s-val" id="stat_total">—</div><div class="s-lbl">Total Bookings</div></div>
+    <div class="stat-box new">   <div class="s-val" id="stat_active">—</div><div class="s-lbl">Active</div></div>
+    <div class="stat-box green"> <div class="s-val" id="stat_delivered">—</div><div class="s-lbl">Delivered</div></div>
+    <div class="stat-box">       <div class="s-val" id="stat_new">—</div><div class="s-lbl">New / Unread</div></div>
+  </div>
+
+  <!-- FILTER TABS -->
+  <div class="filter-tabs">
+    <button class="filter-tab active" onclick="setFilter('all',      this)">All</button>
+    <button class="filter-tab"        onclick="setFilter('booked',    this)">Active</button>
+    <button class="filter-tab"        onclick="setFilter('delivered', this)">Delivered</button>
+    <button class="filter-tab"        onclick="setFilter('new',       this)">New / Unread</button>
+  </div>
+
+  <!-- BOOKINGS LIST -->
+  <div id="bookingsList">
+    <div class="state-box">
+      <div class="spinner"></div>
+      <div class="state-title">Loading your bookings…</div>
+      <div class="state-sub">Connecting to the server, please wait.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const API = 'http://localhost:3000/api';
+
+  // All bookings fetched from server
+  let allBookings  = [];
+  let currentFilter = 'all';
+
+  
+  //  LOAD BOOKINGS FROM API
+  //  Reads token from localStorage (shared with the portal tab).
+  //  Calls GET /api/transporter/my-bookings
+  
+  async function loadBookings() {
+    const token = localStorage.getItem('ks_token');
+
+    // Show loading state
+    document.getElementById('bookingsList').innerHTML = `
+      <div class="state-box">
+        <div class="spinner"></div>
+        <div class="state-title">Loading your bookings…</div>
+        <div class="state-sub">Fetching from server, please wait.</div>
+      </div>`;
+
+    if (!token) {
+      document.getElementById('bookingsList').innerHTML = `
+        <div class="state-box">
+          <div class="state-icon">🔐</div>
+          <div class="state-title">Not Logged In</div>
+          <div class="state-sub">Please log in to the Transporter Portal first, then open this page again.</div>
+        </div>`;
+      return;
+    }
+
+    try {
+      const res  = await fetch(API + '/transporter/my-bookings', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+
+      // Handle non-JSON / auth errors
+      if (res.status === 401 || res.status === 403) {
+        document.getElementById('bookingsList').innerHTML = `
+          <div class="state-box">
+            <div class="state-icon">🔐</div>
+            <div class="state-title">Session Expired</div>
+            <div class="state-sub">Your session has expired. Please log in again from the Transporter Portal.</div>
+          </div>`;
+        return;
+      }
+
+      const data = await res.json();
+
+      if (!data.success) {
+        throw new Error(data.message || 'Failed to load bookings');
+      }
+
+      allBookings = data.bookings || [];
+
+      // Update stats
+      const total     = allBookings.length;
+      const active    = allBookings.filter(b => b.status === 'booked').length;
+      const delivered = allBookings.filter(b => b.status === 'delivered').length;
+      const unread    = allBookings.filter(b => b.notif_read === 0 || b.notif_read === false).length;
+
+      document.getElementById('stat_total').textContent     = total;
+      document.getElementById('stat_active').textContent    = active;
+      document.getElementById('stat_delivered').textContent = delivered;
+      document.getElementById('stat_new').textContent       = unread;
+
+      renderBookings();
+
+    } catch (err) {
+      document.getElementById('bookingsList').innerHTML = `
+        <div class="state-box">
+          <div class="state-icon">⚠️</div>
+          <div class="state-title">Cannot Connect</div>
+          <div class="state-sub">Could not reach the server at ${API}. Make sure the backend is running on port 3000, then click Refresh.</div>
+        </div>`;
+    }
+  }
+
+  //  FILTER TABS
+  
+  function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    renderBookings();
+  }
+  
+  //  RENDER BOOKINGS
+
+  function renderBookings() {
+    let list = allBookings;
+
+    if (currentFilter === 'booked')    list = allBookings.filter(b => b.status === 'booked');
+    if (currentFilter === 'delivered') list = allBookings.filter(b => b.status === 'delivered');
+    if (currentFilter === 'new')       list = allBookings.filter(b => b.notif_read === 0 || b.notif_read === false);
+
+    const container = document.getElementById('bookingsList');
+
+    if (list.length === 0) {
+      const labels = { all: 'No bookings yet', booked: 'No active bookings', delivered: 'No completed deliveries', new: 'No new notifications' };
+      container.innerHTML = `
+        <div class="state-box">
+          <div class="state-icon">📭</div>
+          <div class="state-title">${labels[currentFilter] || 'Nothing here'}</div>
+          <div class="state-sub">Once a dealer books you, it will appear here.</div>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = '<div class="bookings-list">' + list.map(b => buildCard(b)).join('') + '</div>';
+  }
+
+  
+  //  BUILD A SINGLE BOOKING CARD
+  
+  function buildCard(b) {
+    const isNew      = (b.notif_read === 0 || b.notif_read === false);
+    const statusCls  = b.status === 'delivered' ? 'delivered' : (b.status === 'cancelled' ? 'cancelled' : 'booked');
+    const statusLbl  = b.status ? (b.status.charAt(0).toUpperCase() + b.status.slice(1)) : 'Booked';
+
+    const fare       = b.fare_amount       ? '₹' + Number(b.fare_amount).toLocaleString('en-IN')  : '—';
+    const qty        = b.quantity_quintals ? b.quantity_quintals + ' Quintals'                     : '—';
+    const dist       = b.distance_km       ? b.distance_km + ' km'                                 : '—';
+    const pickup     = b.pickup_location   || '—';
+    const delivery   = b.delivery_location || '—';
+    const pickDate   = b.pickup_date       || '—';
+    const crop       = b.crop_type         || '—';
+    const bkId       = 'BK' + b.id;
+
+    const createdDate = b.created_at
+      ? new Date(b.created_at).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })
+      : '—';
+
+    let html = `
+      <div class="booking-card status-${statusCls}">
+        ${isNew ? '<div class="new-dot"></div>' : ''}
+
+        <div class="card-top">
+          <div>
+            <div class="card-booking-id">${bkId}</div>
+            <div class="card-crop">${crop}</div>
+            <div class="card-qty">${qty} &nbsp;·&nbsp; Pickup: ${pickDate}</div>
+          </div>
+          <span class="status-chip ${statusCls}">${statusLbl}</span>
+        </div>
+
+        <div class="card-route">
+          <div class="route-place">
+            <div class="rp-label">Pickup</div>
+            <div class="rp-name">${pickup}</div>
+          </div>
+          <div class="route-arrow">→</div>
+          <div class="route-place">
+            <div class="rp-label">Delivery</div>
+            <div class="rp-name">${delivery}</div>
+          </div>
+          <div class="route-dist">${dist}</div>
+        </div>
+
+        <div class="card-details">
+          <div class="detail-item">
+            <div class="di-label">Estimated Fare</div>
+            <div class="di-val fare">${fare}</div>
+          </div>
+          <div class="detail-item">
+            <div class="di-label">Quantity</div>
+            <div class="di-val">${qty}</div>
+          </div>
+          <div class="detail-item">
+            <div class="di-label">Distance</div>
+            <div class="di-val">${dist}</div>
+          </div>
+        </div>
+
+        <div class="card-dealer">
+          <div class="dealer-icon">🏪</div>
+          <div>
+            <div class="dealer-name">${b.dealer_name || '—'}</div>
+            <div style="font-size:.72rem;color:var(--muted);">@${b.dealer_username || '—'}</div>
+          </div>
+          ${b.dealer_phone ? `<div class="dealer-phone">📞 ${b.dealer_phone}</div>` : ''}
+        </div>
+
+        ${b.notes ? `<div class="card-notes">📝 ${b.notes}</div>` : ''}
+
+        ${b.status === 'delivered' && b.delivered_at
+          ? `<div class="card-delivered-info">
+               ✅ Delivered on ${new Date(b.delivered_at).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' })}
+             </div>`
+          : ''}
+
+        <div class="card-date">Booked on ${createdDate}</div>
+      </div>`;
+
+    return html;
+  }
+
+  
+  //  INIT
+  
+  window.addEventListener('DOMContentLoaded', loadBookings);
+</script>
+</body>
+</html>

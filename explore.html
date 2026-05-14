@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kisan Setu – Explore Deals</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --leaf:#4a7c59;--leaf-l:#6aaa7d;--leaf-d:#2e5c3e;
+      --wheat:#e8c87a;--soil:#3b2a1a;--cream:#fdf8f0;
+      --sky:#e8f4ea;--sky2:#d0ecd6;--white:#fff;
+      --muted:#7a8a78;--muted2:#5a6a58;
+      --danger:#c0392b;--warn:#d97706;--gold:#c9a84c;
+      --r:12px;--sh:0 4px 24px rgba(59,42,26,.1);--shl:0 12px 48px rgba(59,42,26,.15);
+    }
+    body{font-family:'DM Sans',sans-serif;background:var(--cream);min-height:100vh;color:var(--soil);}
+
+    /* HEADER */
+    .hdr{background:var(--white);border-bottom:1px solid rgba(74,124,89,.15);padding:14px 24px;
+      display:flex;align-items:center;justify-content:space-between;
+      position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(59,42,26,.06);}
+    .hdr-brand{display:flex;align-items:center;gap:10px;}
+    .hdr-icon{width:36px;height:36px;background:var(--leaf);border-radius:8px;display:grid;place-items:center;font-size:18px;}
+    .hdr-name{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--soil);font-weight:700;}
+    .hdr-sub{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+    .hdr-user{display:flex;align-items:center;gap:10px;}
+    .hdr-uname{font-size:.85rem;color:var(--muted2);font-weight:500;}
+    .role-badge{padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;}
+    .rb-farmer{background:var(--sky);color:var(--leaf-d);border:1px solid var(--sky2);}
+    .rb-dealer{background:rgba(201,168,76,.12);color:#8a6a1e;border:1px solid rgba(201,168,76,.3);}
+
+    /* LAYOUT */
+    .main{max-width:1100px;margin:0 auto;padding:24px 20px;}
+
+    /* ROLE SELECTOR */
+    .role-sel{max-width:500px;margin:60px auto;text-align:center;}
+    .role-sel h1{font-family:'Playfair Display',serif;font-size:2rem;color:var(--soil);margin-bottom:8px;}
+    .role-sel p{color:var(--muted);margin-bottom:32px;font-size:.95rem;}
+    .role-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .role-card{background:var(--white);border:2px solid transparent;border-radius:18px;padding:32px 20px;
+      cursor:pointer;transition:all .25s;box-shadow:var(--sh);text-align:center;}
+    .role-card:hover{border-color:var(--leaf);transform:translateY(-3px);box-shadow:var(--shl);}
+    .role-card .ri{font-size:3rem;margin-bottom:12px;}
+    .role-card .rt{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--soil);margin-bottom:6px;}
+    .role-card .rd{font-size:.82rem;color:var(--muted);line-height:1.5;}
+
+    /* TABS */
+    .tabs{display:flex;gap:4px;margin-bottom:24px;background:var(--white);padding:4px;
+      border-radius:12px;box-shadow:var(--sh);width:fit-content;}
+    .tab{padding:9px 20px;border:none;border-radius:9px;background:transparent;color:var(--muted);
+      font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:500;cursor:pointer;transition:all .2s;}
+    .tab.active{background:var(--leaf);color:var(--white);}
+    .tab:hover:not(.active){background:var(--sky);color:var(--leaf-d);}
+
+    /* BACK + SECTION HEADER */
+    .sec-hdr{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:20px;}
+    .sec-hdr h2{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--soil);}
+    .sec-hdr p{font-size:.85rem;color:var(--muted);margin-top:3px;}
+    .btn-back{padding:8px 16px;border:1.5px solid rgba(74,124,89,.3);border-radius:8px;
+      background:transparent;color:var(--leaf);font-family:'DM Sans',sans-serif;
+      font-size:.83rem;cursor:pointer;transition:all .2s;white-space:nowrap;}
+    .btn-back:hover{background:var(--sky);}
+
+    /* FORM */
+    .form-card{background:var(--white);border-radius:18px;padding:32px;
+      box-shadow:var(--sh);border:1px solid rgba(74,124,89,.1);max-width:580px;margin:0 auto;}
+    .ff{margin-bottom:18px;}
+    .ff label{display:block;font-size:.8rem;font-weight:500;color:var(--soil);margin-bottom:6px;}
+    .ff input,.ff select,.ff textarea{
+      width:100%;padding:11px 14px;border:1.5px solid rgba(59,42,26,.15);border-radius:var(--r);
+      background:var(--cream);font-family:'DM Sans',sans-serif;font-size:.9rem;
+      color:var(--soil);outline:none;transition:border-color .2s;appearance:none;}
+    .ff input:focus,.ff select:focus,.ff textarea:focus{
+      border-color:var(--leaf);box-shadow:0 0 0 3px rgba(74,124,89,.1);background:var(--white);}
+    .ff textarea{resize:vertical;min-height:80px;line-height:1.5;}
+    .frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    .frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+    .hint{font-size:.76rem;color:var(--muted);margin-top:4px;}
+
+    /* BUTTONS */
+    .btn-primary{width:100%;padding:13px;border:none;border-radius:var(--r);
+      background:linear-gradient(135deg,var(--leaf) 0%,var(--leaf-l) 100%);
+      color:var(--white);font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;
+      cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(74,124,89,.3);margin-top:8px;}
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(74,124,89,.4);}
+    .btn-primary:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+
+    /* FILTERS */
+    .filters{background:var(--white);border-radius:14px;padding:16px 18px;margin-bottom:20px;
+      border:1px solid rgba(74,124,89,.1);display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+    .fg{display:flex;flex-direction:column;gap:5px;min-width:140px;}
+    .fg label{font-size:.75rem;font-weight:500;color:var(--muted2);text-transform:uppercase;letter-spacing:.04em;}
+    .fg select,.fg input{padding:8px 12px;border:1.5px solid rgba(59,42,26,.15);border-radius:8px;
+      background:var(--cream);font-family:'DM Sans',sans-serif;font-size:.85rem;color:var(--soil);
+      outline:none;appearance:none;}
+    .fg select:focus,.fg input:focus{border-color:var(--leaf);}
+    .btn-filter{padding:9px 20px;border:none;border-radius:8px;background:var(--leaf);color:var(--white);
+      font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;cursor:pointer;transition:all .2s;}
+    .btn-filter:hover{background:var(--leaf-d);}
+    .btn-filter.ghost{background:var(--muted);}
+
+    /* DEAL CARDS GRID */
+    .deals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;}
+    .deal-card{background:var(--white);border-radius:16px;border:1px solid rgba(74,124,89,.1);
+      padding:20px;box-shadow:var(--sh);transition:all .25s;cursor:pointer;}
+    .deal-card:hover{transform:translateY(-3px);box-shadow:var(--shl);border-color:rgba(74,124,89,.3);}
+    .dc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+    .dc-crop{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--soil);}
+    .grade-badge{padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:600;}
+    .gp{background:rgba(201,168,76,.15);color:#8a6a1e;border:1px solid rgba(201,168,76,.3);}
+    .ga{background:rgba(74,124,89,.1);color:var(--leaf-d);border:1px solid var(--sky2);}
+    .gb{background:rgba(59,130,246,.1);color:#1d4ed8;border:1px solid rgba(59,130,246,.2);}
+    .gc{background:rgba(148,163,184,.15);color:#475569;border:1px solid rgba(148,163,184,.3);}
+    .gm{background:var(--sky);color:var(--leaf-d);border:1px solid var(--sky2);}
+    .dc-price{font-size:1.4rem;font-weight:700;color:var(--leaf);margin-bottom:4px;}
+    .dc-price span{font-size:.8rem;font-weight:400;color:var(--muted);}
+    .dc-tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;}
+    .dc-tag{padding:4px 10px;background:var(--sky);border-radius:20px;font-size:.75rem;color:var(--muted2);}
+    .dc-farmer{font-size:.8rem;color:var(--muted);padding-top:10px;
+      border-top:1px solid rgba(74,124,89,.08);display:flex;align-items:center;gap:5px;}
+    .dc-farmer strong{color:var(--soil);}
+    .dc-interest{font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:4px;margin-top:6px;}
+
+    /* DEAL MODAL */
+    .modal-ov{display:none;position:fixed;inset:0;z-index:2000;
+      background:rgba(0,0,0,.5);backdrop-filter:blur(4px);
+      align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;}
+    .modal-ov.open{display:flex;}
+    .modal{background:var(--white);border-radius:20px;padding:32px;
+      width:100%;max-width:520px;box-shadow:0 24px 60px rgba(0,0,0,.2);
+      margin:auto;animation:rise .3s cubic-bezier(.22,.9,.36,1);}
+    @keyframes rise{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+    .modal-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--soil);margin-bottom:4px;}
+    .modal-sub{font-size:.82rem;color:var(--muted);margin-bottom:20px;}
+    .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;}
+    .di{background:var(--sky);border-radius:10px;padding:12px 14px;}
+    .di.hl{background:rgba(74,124,89,.1);}
+    .di-lbl{font-size:.7rem;color:var(--muted2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+    .di-val{font-size:.95rem;font-weight:600;color:var(--soil);}
+    .di.hl .di-val{color:var(--leaf-d);font-size:1.05rem;}
+    .farmer-box{background:var(--cream);border:1px solid rgba(74,124,89,.15);
+      border-radius:10px;padding:14px;margin-bottom:20px;}
+    .fb-title{font-size:.72rem;color:var(--muted2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px;}
+    .fb-name{font-weight:600;color:var(--soil);font-size:.95rem;margin-bottom:3px;}
+    .fb-meta{font-size:.82rem;color:var(--muted);}
+
+    /* INTEREST SECTION */
+    .int-section{border-top:1px solid rgba(74,124,89,.1);padding-top:18px;}
+    .int-section h3{font-size:1rem;font-weight:600;color:var(--soil);margin-bottom:5px;}
+    .int-section p{font-size:.82rem;color:var(--muted);margin-bottom:14px;line-height:1.5;}
+    .msg-opt label{font-size:.8rem;color:var(--muted2);display:block;margin-bottom:5px;}
+    .msg-opt textarea{width:100%;padding:10px 14px;border:1.5px solid rgba(59,42,26,.15);
+      border-radius:var(--r);background:var(--cream);font-family:'DM Sans',sans-serif;
+      font-size:.88rem;color:var(--soil);outline:none;resize:vertical;min-height:64px;margin-bottom:12px;}
+    .msg-opt textarea:focus{border-color:var(--leaf);background:var(--white);}
+    .btn-int{width:100%;padding:13px;border:none;border-radius:var(--r);
+      background:linear-gradient(135deg,var(--leaf) 0%,var(--leaf-l) 100%);
+      color:var(--white);font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;
+      cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(74,124,89,.3);}
+    .btn-int:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(74,124,89,.4);}
+    .btn-int:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+    .btn-noint{width:100%;padding:11px;border:1.5px solid rgba(59,42,26,.15);
+      border-radius:var(--r);background:transparent;color:var(--muted);
+      font-family:'DM Sans',sans-serif;font-size:.88rem;cursor:pointer;margin-top:8px;transition:all .2s;}
+    .btn-noint:hover{border-color:var(--danger);color:var(--danger);}
+    .already-int{background:var(--sky);border:1px solid var(--sky2);border-radius:10px;
+      padding:14px;text-align:center;font-size:.88rem;color:var(--leaf-d);}
+    .already-int strong{display:block;font-size:.95rem;margin-bottom:4px;}
+
+    /* MY DEALS (farmer) */
+    .my-deal-card{background:var(--white);border-radius:14px;border:1px solid rgba(74,124,89,.1);
+      padding:20px;margin-bottom:14px;box-shadow:var(--sh);}
+    .mdc-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+    .mdc-crop{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--soil);}
+    .mdc-stats{display:flex;gap:14px;margin-bottom:12px;flex-wrap:wrap;}
+    .mdc-stat{font-size:.82rem;color:var(--muted);}
+    .mdc-stat strong{color:var(--soil);}
+    .st-badge{padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:600;}
+    .st-active{background:rgba(74,124,89,.1);color:var(--leaf-d);border:1px solid var(--sky2);}
+    .st-closed{background:rgba(201,168,76,.1);color:#8a6a1e;border:1px solid rgba(201,168,76,.3);}
+    .st-sold{background:rgba(34,197,94,.1);color:#166534;border:1px solid rgba(34,197,94,.2);}
+    .btn-view-int{width:100%;padding:9px;border:1.5px solid rgba(74,124,89,.25);border-radius:8px;
+      background:transparent;color:var(--leaf);font-family:'DM Sans',sans-serif;
+      font-size:.85rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px;}
+    .btn-view-int:hover{background:var(--sky);}
+    .btn-close-deal{padding:7px 14px;border:1.5px solid rgba(192,57,43,.25);border-radius:8px;
+      background:transparent;color:var(--danger);font-family:'DM Sans',sans-serif;
+      font-size:.8rem;cursor:pointer;transition:all .2s;}
+    .btn-close-deal:hover{background:rgba(192,57,43,.05);}
+    .int-list{margin-top:14px;}
+    .int-card{background:var(--cream);border-radius:10px;padding:14px;margin-bottom:10px;
+      border:1px solid rgba(74,124,89,.1);}
+    .int-card-top{display:flex;justify-content:space-between;margin-bottom:6px;}
+    .int-dealer-name{font-weight:600;color:var(--soil);font-size:.9rem;}
+    .int-time{font-size:.75rem;color:var(--muted);}
+    .int-contact{font-size:.82rem;color:var(--muted2);line-height:1.7;margin-bottom:6px;}
+    .int-contact a{color:var(--leaf);font-weight:500;}
+    .int-msg{font-size:.82rem;color:var(--muted2);font-style:italic;
+      background:var(--white);padding:8px 10px;border-radius:6px;
+      border-left:3px solid var(--sky2);}
+
+    /* MY INTERESTS (dealer) */
+    .mir-card{background:var(--white);border-radius:14px;border:1px solid rgba(74,124,89,.1);
+      padding:18px;margin-bottom:12px;box-shadow:var(--sh);}
+    .mir-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+    .mir-crop{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--soil);}
+    .mir-meta{font-size:.8rem;color:var(--muted);margin-bottom:8px;}
+    .mir-prices{display:flex;gap:16px;background:var(--sky);border-radius:8px;padding:10px 14px;margin-bottom:10px;}
+    .mrp{font-size:.82rem;}
+    .mrp-lbl{color:var(--muted);font-size:.72rem;margin-bottom:2px;}
+    .mrp-val{font-weight:700;color:var(--soil);}
+    .mrp.hl .mrp-val{color:var(--leaf);}
+    .farmer-contact-box{background:rgba(74,124,89,.08);border:1px solid var(--sky2);
+      border-radius:8px;padding:10px 12px;font-size:.82rem;color:var(--leaf-d);}
+    .btn-withdraw{padding:7px 14px;border:1.5px solid rgba(192,57,43,.25);border-radius:8px;
+      background:transparent;color:var(--danger);font-family:'DM Sans',sans-serif;
+      font-size:.8rem;cursor:pointer;transition:all .2s;}
+    .btn-withdraw:hover{background:rgba(192,57,43,.05);}
+
+    /* MISC */
+    .msg-box{display:none;border-radius:8px;padding:10px 14px;font-size:.85rem;margin-bottom:14px;}
+    .msg-box.show{display:flex;align-items:center;gap:8px;}
+    .msg-box.ok{background:#f0fdf4;color:#166534;border:1px solid #86efac;}
+    .msg-box.err{background:#fdf2f2;color:var(--danger);border:1px solid #f5c6c6;}
+    .empty{text-align:center;padding:50px 20px;color:var(--muted);}
+    .empty .ei{font-size:3rem;margin-bottom:12px;}
+    .empty h3{font-size:1.1rem;color:var(--muted2);margin-bottom:6px;}
+    .loading{text-align:center;padding:40px;color:var(--muted);font-size:.9rem;}
+    .notify-dot{display:inline-block;width:8px;height:8px;background:#ef4444;
+      border-radius:50%;margin-left:6px;vertical-align:middle;animation:pulse 1.5s infinite;}
+    @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+    @media(max-width:600px){
+      .frow,.frow3,.detail-grid,.role-cards,.mir-prices{grid-template-columns:1fr;}
+      .deals-grid{grid-template-columns:1fr;}
+      .filters{flex-direction:column;}
+      .fg{min-width:100%;}
+    }
+  </style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-brand">
+    <div class="hdr-icon">🌾</div>
+    <div>
+      <div class="hdr-name">Kisan Setu</div>
+      <div class="hdr-sub">Explore Deals</div>
+    </div>
+  </div>
+  <div class="hdr-user" id="hdrUser" style="display:none">
+    <span class="hdr-uname" id="hdrName"></span>
+    <span class="role-badge" id="hdrBadge"></span>
+  </div>
+</div>
+
+<div class="main" id="mainWrap">
+
+  <!-- ROLE SELECTOR -->
+  <div id="v-role" class="role-sel">
+    <h1>Kisan Setu Marketplace</h1>
+    <p>Farmers post their crops directly. Dealers browse and connect. No middlemen.</p>
+    <div class="role-cards">
+      <div class="role-card" onclick="pickRole('farmer')">
+        <div class="ri">🌾</div>
+        <div class="rt">I am a Farmer</div>
+        <div class="rd">Post your crop listings and get notified when dealers are interested</div>
+      </div>
+      <div class="role-card" onclick="pickRole('dealer')">
+        <div class="ri">🏪</div>
+        <div class="rt">I am a Dealer</div>
+        <div class="rd">Browse crop deals by state, express interest and connect directly with farmers</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FARMER VIEWS -->
+  <div id="v-farmer" style="display:none">
+    <div class="tabs">
+      <button class="tab active" id="tab-post"    onclick="farmerTab('post')">📝 Post a Deal</button>
+      <button class="tab"        id="tab-mydeals" onclick="farmerTab('mydeals')">📦 My Deals</button>
+    </div>
+
+    <!-- Post Deal Form -->
+    <div id="fv-post">
+      <div class="sec-hdr">
+        <div><h2>Post Your Crop Deal</h2><p>Dealers across India will see your listing and contact you directly</p></div>
+        <button class="btn-back" onclick="showView('v-role')">← Change Role</button>
+      </div>
+      <div class="form-card">
+        <div class="msg-box" id="postMsg"></div>
+        <div class="frow">
+          <div class="ff">
+            <label>Crop Type *</label>
+            <select id="p_crop">
+              <option value="">Select crop</option>
+              <option>Rice / Paddy</option><option>Wheat</option><option>Maize / Corn</option>
+              <option>Sugarcane</option><option>Cotton</option><option>Soybean</option>
+              <option>Pulses (Dal)</option><option>Vegetables</option><option>Fruits</option>
+              <option>Spices</option><option>Oilseeds</option><option>Onion / Potato</option><option>Other</option>
+            </select>
+          </div>
+          <div class="ff">
+            <label>Crop Grade *</label>
+            <select id="p_grade">
+              <option value="A">Grade A</option>
+              <option value="Premium">Premium</option>
+              <option value="B">Grade B</option>
+              <option value="C">Grade C</option>
+              <option value="Mixed">Mixed</option>
+            </select>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="ff">
+            <label>Quantity Available (Quintals) *</label>
+            <input type="number" id="p_qty" placeholder="e.g. 50" min="1" step="0.5"/>
+          </div>
+          <div class="ff">
+            <label>Your Asking Price (₹ / Quintal) *</label>
+            <input type="number" id="p_price" placeholder="e.g. 2200" min="1"/>
+            <div class="hint">Set a fair price — dealers will see this and contact you</div>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="ff">
+            <label>State *</label>
+            <select id="p_state">
+              <option value="">Select state</option>
+              <option>Andhra Pradesh</option><option>Assam</option><option>Bihar</option>
+              <option>Chhattisgarh</option><option>Gujarat</option><option>Haryana</option>
+              <option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option>
+              <option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option>
+              <option>Odisha</option><option>Punjab</option><option>Rajasthan</option>
+              <option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option>
+              <option>Uttarakhand</option><option>West Bengal</option><option>Other</option>
+            </select>
+          </div>
+          <div class="ff">
+            <label>City / Village / Area *</label>
+            <input type="text" id="p_city" placeholder="e.g. Ludhiana, Amritsar"/>
+          </div>
+        </div>
+        <div class="ff">
+          <label>Farming Type</label>
+          <select id="p_farming">
+            <option value="">Select</option>
+            <option>Traditional / Conventional</option><option>Organic Farming</option>
+            <option>Mixed Farming</option><option>Commercial Farming</option>
+            <option>Irrigated Farming</option><option>Dryland Farming</option>
+          </select>
+        </div>
+        <div class="ff">
+          <label>Description / Additional Details</label>
+          <textarea id="p_desc" placeholder="e.g. Fresh harvest, ready for pickup, moisture content 12%, packed in 50kg bags..."></textarea>
+        </div>
+        <button class="btn-primary" id="postBtn" onclick="submitDeal()">Post Deal →</button>
+      </div>
+    </div>
+
+    <!-- My Deals -->
+    <div id="fv-mydeals" style="display:none">
+      <div class="sec-hdr">
+        <div><h2>My Posted Deals</h2><p>See all your listings and which dealers are interested</p></div>
+        <button class="btn-back" onclick="farmerTab('post')">+ Post New Deal</button>
+      </div>
+      <div id="myDealsList"><div class="loading">Loading your deals...</div></div>
+    </div>
+  </div>
+
+  <!-- DEALER VIEWS -->
+  <div id="v-dealer" style="display:none">
+    <div class="tabs">
+      <button class="tab active" id="tab-browse"   onclick="dealerTab('browse')">🔍 Browse Deals</button>
+      <button class="tab"        id="tab-myint"    onclick="dealerTab('myint')">💼 My Interests <span id="intBadge" style="display:none" class="notify-dot"></span></button>
+    </div>
+
+    <!-- Browse Deals -->
+    <div id="dv-browse">
+      <div class="sec-hdr">
+        <div><h2>Browse Farmer Deals</h2><p>Crop listings posted directly by farmers — no middlemen</p></div>
+        <button class="btn-back" onclick="showView('v-role')">← Change Role</button>
+      </div>
+      <div class="filters">
+        <div class="fg"><label>Crop Type</label>
+          <select id="f_crop">
+            <option value="">All Crops</option>
+            <option>Rice / Paddy</option><option>Wheat</option><option>Maize / Corn</option>
+            <option>Sugarcane</option><option>Cotton</option><option>Soybean</option>
+            <option>Pulses (Dal)</option><option>Vegetables</option><option>Fruits</option>
+            <option>Spices</option><option>Oilseeds</option><option>Onion / Potato</option>
+          </select>
+        </div>
+        <div class="fg"><label>Grade</label>
+          <select id="f_grade">
+            <option value="">Any</option>
+            <option value="Premium">Premium</option>
+            <option value="A">Grade A</option>
+            <option value="B">Grade B</option>
+            <option value="C">Grade C</option>
+          </select>
+        </div>
+        <div class="fg"><label>State</label>
+          <select id="f_state">
+            <option value="">All States</option>
+            <option>Andhra Pradesh</option><option>Assam</option><option>Bihar</option>
+            <option>Chhattisgarh</option><option>Gujarat</option><option>Haryana</option>
+            <option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option>
+            <option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option>
+            <option>Odisha</option><option>Punjab</option><option>Rajasthan</option>
+            <option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option>
+            <option>Uttarakhand</option><option>West Bengal</option>
+          </select>
+        </div>
+        <button class="btn-filter" onclick="loadDeals()">🔍 Search</button>
+        <button class="btn-filter ghost" onclick="clearFilters()">Clear</button>
+      </div>
+      <div id="dealsGrid" class="deals-grid"><div class="loading">Loading deals...</div></div>
+    </div>
+
+    <!-- My Interests -->
+    <div id="dv-myint" style="display:none">
+      <div class="sec-hdr">
+        <div><h2>My Interests</h2><p>Deals you have shown interest in</p></div>
+        <button class="btn-back" onclick="dealerTab('browse')">← Browse Deals</button>
+      </div>
+      <div id="myIntList"><div class="loading">Loading...</div></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- DEAL DETAIL MODAL -->
+<div class="modal-ov" id="dealModal">
+  <div class="modal" id="dealModalBody"></div>
+</div>
+
+<script>
+const API = 'http://localhost:3000/api';
+let curUser = null, curRole = null, curToken = null;
+
+// ── Detect logged-in user ─────────────────────────────
+// Checks URL param ?role=dealer|farmer, then localStorage
+function detectUser() {
+  const urlRole = new URLSearchParams(window.location.search).get('role');
+  const fu = localStorage.getItem('ks_user');
+  const ft = localStorage.getItem('ks_token');
+  const du = localStorage.getItem('ks_dealer_user');
+  const dt = localStorage.getItem('ks_dealer_token');
+  const hasFarmer = !!(fu && ft);
+  const hasDealer = !!(du && dt);
+
+  // URL param overrides — dashboards pass ?role=farmer or ?role=dealer
+  if (urlRole === 'dealer' && hasDealer) {
+    curUser = JSON.parse(du); curRole = 'dealer'; curToken = dt; return;
+  }
+  if (urlRole === 'farmer' && hasFarmer) {
+    curUser = JSON.parse(fu); curRole = 'farmer'; curToken = ft; return;
+  }
+
+  // No URL param — if dealer token exists, treat as dealer (they came from dealer dashboard)
+  if (hasDealer) {
+    curUser = JSON.parse(du); curRole = 'dealer'; curToken = dt; return;
+  }
+  // Fall back to farmer
+  if (hasFarmer) {
+    curUser = JSON.parse(fu); curRole = 'farmer'; curToken = ft;
+  }
+}
+
+function updateHeader() {
+  if (!curUser) return;
+  document.getElementById('hdrUser').style.display = 'flex';
+  document.getElementById('hdrName').textContent =
+    curUser.name || curUser.business_name || curUser.username;
+  const b = document.getElementById('hdrBadge');
+  b.textContent = curRole;
+  b.className = 'role-badge rb-' + curRole;
+}
+
+// ── View helpers ──────────────────────────────────────
+function showView(id) {
+  ['v-role','v-farmer','v-dealer'].forEach(v =>
+    document.getElementById(v).style.display = v === id ? 'block' : 'none');
+  window.scrollTo(0,0);
+}
+
+function farmerTab(tab) {
+  ['post','mydeals'].forEach(t => {
+    document.getElementById('fv-' + t).style.display = t === tab ? 'block' : 'none';
+    document.getElementById('tab-' + (t === 'post' ? 'post' : 'mydeals')).classList.toggle('active', t === tab);
+  });
+  if (tab === 'mydeals') loadMyDeals();
+}
+
+function dealerTab(tab) {
+  ['browse','myint'].forEach(t => {
+    document.getElementById('dv-' + t).style.display = t === tab ? 'block' : 'none';
+    document.getElementById('tab-' + (t === 'browse' ? 'browse' : 'myint')).classList.toggle('active', t === tab);
+  });
+  if (tab === 'myint') loadMyInterests();
+}
+
+function pickRole(role) {
+  curRole = role;
+  if (role === 'farmer') { showView('v-farmer'); }
+  else { showView('v-dealer'); loadDeals(); }
+}
+
+// ── Grade badge ───────────────────────────────────────
+function gbadge(g) {
+  const map = { Premium:'gp', A:'ga', B:'gb', C:'gc', Mixed:'gm' };
+  return `<span class="grade-badge ${map[g]||'gm'}">${g==='A'||g==='B'||g==='C' ? 'Grade '+g : g}</span>`;
+}
+function sbadge(s) {
+  return `<span class="st-badge st-${s}">${s.charAt(0).toUpperCase()+s.slice(1)}</span>`;
+}
+function ago(d) {
+  const m = Math.floor((Date.now()-new Date(d))/60000);
+  if(m<60) return m+'m ago';
+  const h=Math.floor(m/60);
+  if(h<24) return h+'h ago';
+  return Math.floor(h/24)+'d ago';
+}
+
+// ── POST DEAL (farmer) ────────────────────────────────
+async function submitDeal() {
+  const btn = document.getElementById('postBtn');
+  const msg = document.getElementById('postMsg');
+  msg.classList.remove('show');
+
+  const crop  = document.getElementById('p_crop').value;
+  const grade = document.getElementById('p_grade').value;
+  const qty   = parseFloat(document.getElementById('p_qty').value);
+  const price = parseFloat(document.getElementById('p_price').value);
+  const state = document.getElementById('p_state').value;
+  const city  = document.getElementById('p_city').value.trim();
+
+  if (!crop)  { showMsg('postMsg','err','⚠ Please select a crop type.'); return; }
+  if (!qty||qty<=0) { showMsg('postMsg','err','⚠ Please enter a valid quantity.'); return; }
+  if (!price||price<=0) { showMsg('postMsg','err','⚠ Please enter a valid asking price.'); return; }
+  if (!state) { showMsg('postMsg','err','⚠ Please select your state.'); return; }
+  if (!city)  { showMsg('postMsg','err','⚠ Please enter your city / area.'); return; }
+  if (!curToken) { showMsg('postMsg','err','⚠ Please login as a farmer first.'); return; }
+
+  btn.disabled = true; btn.textContent = 'Posting...';
+
+  try {
+    const res = await fetch(API+'/deals/create', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+curToken},
+      body: JSON.stringify({
+        crop_type: crop, grade, quantity: qty, asking_price: price,
+        state, city,
+        farming_type: document.getElementById('p_farming').value||null,
+        description:  document.getElementById('p_desc').value.trim()||null
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showMsg('postMsg','ok','✅ Deal posted! Dealers can now see your listing.');
+      ['p_crop','p_grade','p_state','p_farming'].forEach(id => document.getElementById(id).value='');
+      ['p_qty','p_price','p_city','p_desc'].forEach(id => document.getElementById(id).value='');
+      btn.textContent = 'Deal Posted ✓';
+      setTimeout(() => { farmerTab('mydeals'); }, 2000);
+    } else {
+      showMsg('postMsg','err','⚠ '+(data.message||'Failed to post'));
+      btn.disabled=false; btn.textContent='Post Deal →';
+    }
+  } catch(e) {
+    showMsg('postMsg','err','⚠ Cannot connect to server. Make sure backend is running.');
+    btn.disabled=false; btn.textContent='Post Deal →';
+  }
+}
+
+// ── LOAD ALL DEALS (dealer browses) ──────────────────
+async function loadDeals() {
+  const grid = document.getElementById('dealsGrid');
+  grid.innerHTML = '<div class="loading">Loading deals...</div>';
+
+  const crop  = document.getElementById('f_crop').value;
+  const grade = document.getElementById('f_grade').value;
+  const state = document.getElementById('f_state').value;
+
+  let url = API+'/deals/all?';
+  if(crop)  url += 'crop='  + encodeURIComponent(crop)  + '&';
+  if(grade) url += 'grade=' + encodeURIComponent(grade) + '&';
+  if(state) url += 'state=' + encodeURIComponent(state) + '&';
+
+  try {
+    const res  = await fetch(url);
+    const data = await res.json();
+
+    if (!data.success || !data.deals.length) {
+      grid.innerHTML = `<div class="empty" style="grid-column:1/-1">
+        <div class="ei">🌾</div><h3>No deals found</h3>
+        <p>Try changing the filters or check back later</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = data.deals.map(d => `
+      <div class="deal-card" onclick="openModal(${d.id})">
+        <div class="dc-top">
+          <div class="dc-crop">${d.crop_type}</div>
+          ${gbadge(d.grade)}
+        </div>
+        <div class="dc-price">₹${Number(d.asking_price).toLocaleString('en-IN')} <span>/ Quintal</span></div>
+        <div class="dc-tags">
+          <span class="dc-tag">⚖️ ${d.quantity} Qtl</span>
+          <span class="dc-tag">📍 ${d.city}, ${d.state}</span>
+          <span class="dc-tag">🕐 ${ago(d.created_at)}</span>
+          ${d.farming_type ? `<span class="dc-tag">🌿 ${d.farming_type.split('/')[0].trim()}</span>` : ''}
+        </div>
+        ${d.description ? `<div style="font-size:.82rem;color:var(--muted);margin-bottom:10px;line-height:1.5">${d.description.substring(0,80)}${d.description.length>80?'...':''}</div>` : ''}
+        <div class="dc-farmer">
+          <span>🌾</span>
+          <span><strong>${d.farmer_name}</strong> · ${d.farmer_category||''}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+          <span class="dc-interest">💬 ${d.interest_count} interested</span>
+          <span style="font-size:.75rem;color:var(--leaf);font-weight:600;">Click to show interest →</span>
+        </div>
+      </div>`).join('');
+
+  } catch(e) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">
+      <div class="ei">⚠️</div><h3>Cannot connect to server</h3>
+      <p>Make sure backend is running on port 3000</p></div>`;
+  }
+}
+
+function clearFilters() {
+  document.getElementById('f_crop').value = '';
+  document.getElementById('f_grade').value = '';
+  document.getElementById('f_state').value = '';
+  loadDeals();
+}
+
+// ── OPEN DEAL MODAL ───────────────────────────────────
+async function openModal(dealId) {
+  const ov   = document.getElementById('dealModal');
+  const body = document.getElementById('dealModalBody');
+  body.innerHTML = '<div class="loading">Loading...</div>';
+  ov.classList.add('open');
+
+  try {
+    const res  = await fetch(API+'/deals/all');
+    const data = await res.json();
+    const d    = data.deals.find(x => x.id === dealId);
+    if (!d) { body.innerHTML = '<p>Deal not found.</p>'; return; }
+
+    // Check if dealer already interested
+    let alreadyInt = false;
+    if (curRole === 'dealer' && curToken) {
+      try {
+        const ir = await fetch(API+'/deals/dealer/my-interests',{headers:{'Authorization':'Bearer '+curToken}});
+        const id = await ir.json();
+        if (id.success) alreadyInt = id.interests.some(i => i.deal_id === dealId);
+      } catch(e){}
+    }
+
+    body.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
+        <div class="modal-title">${d.crop_type}</div>
+        <button onclick="closeModal()" style="border:none;background:none;font-size:1.4rem;cursor:pointer;color:var(--muted);line-height:1;">&times;</button>
+      </div>
+      <div class="modal-sub">Posted by ${d.farmer_name} · ${d.city}, ${d.state} · ${ago(d.created_at)}</div>
+
+      <div class="detail-grid">
+        <div class="di hl">
+          <div class="di-lbl">Asking Price</div>
+          <div class="di-val">₹${Number(d.asking_price).toLocaleString('en-IN')} / Quintal</div>
+        </div>
+        <div class="di">
+          <div class="di-lbl">Grade</div>
+          <div class="di-val">${d.grade==='A'||d.grade==='B'||d.grade==='C' ? 'Grade '+d.grade : d.grade}</div>
+        </div>
+        <div class="di">
+          <div class="di-lbl">Quantity Available</div>
+          <div class="di-val">${d.quantity} Quintals</div>
+        </div>
+        <div class="di">
+          <div class="di-lbl">Location</div>
+          <div class="di-val">${d.city}, ${d.state}</div>
+        </div>
+        ${d.farming_type ? `<div class="di"><div class="di-lbl">Farming Type</div><div class="di-val">${d.farming_type}</div></div>` : ''}
+        <div class="di">
+          <div class="di-lbl">Dealers Interested</div>
+          <div class="di-val">${d.interest_count}</div>
+        </div>
+      </div>
+
+      ${d.description ? `<div style="background:var(--sky);border-radius:10px;padding:12px 14px;margin-bottom:18px;font-size:.85rem;color:var(--muted2);line-height:1.6">
+        <strong style="display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px;">Additional Details</strong>
+        ${d.description}</div>` : ''}
+
+      <div class="farmer-box">
+        <div class="fb-title">Farmer Details</div>
+        <div class="fb-name">🌾 ${d.farmer_name} <span style="font-size:.75rem;color:var(--muted);font-weight:400;">(@${d.farmer_username})</span></div>
+        <div class="fb-meta">${d.farmer_category||''} ${d.land_size ? '· '+d.land_size+' acres' : ''}</div>
+      </div>
+
+      <div class="int-section">
+        ${curRole !== 'dealer' ? `
+          <p style="text-align:center;color:var(--muted);font-size:.88rem;padding:12px 0;">
+            <a href="#" onclick="pickRole('dealer');closeModal();" style="color:var(--leaf);">Continue as a dealer</a> to show interest in this deal.
+          </p>
+        ` : alreadyInt ? `
+          <div class="already-int">
+            <strong>✅ You have already shown interest in this deal</strong>
+            The farmer has been notified. They will contact you directly.<br>
+            <span style="font-size:.78rem;margin-top:4px;display:block;color:var(--muted);">
+              📞 Farmer's contact will be visible in <strong>My Interests</strong> tab
+            </span>
+          </div>
+        ` : `
+          <h3>Interested in this deal?</h3>
+          <p>Click below to notify the farmer. Your business details and contact info will be shared with them.</p>
+          <div id="intMsg" class="msg-box"></div>
+          <div class="msg-opt">
+            <label>Message to Farmer (optional)</label>
+            <textarea id="int_msg" placeholder="e.g. I am looking for 20 quintals, can arrange pickup within 3 days..."></textarea>
+          </div>
+          <button class="btn-int" id="intBtn" onclick="showInterest(${d.id})">
+            ✅ I'm Interested — Notify Farmer
+          </button>
+          <button class="btn-noint" onclick="closeModal()">Not Interested</button>
+        `}
+      </div>`;
+
+  } catch(e) {
+    body.innerHTML = `<p style="color:var(--danger)">Failed to load deal.</p>`;
+  }
+}
+
+function closeModal() {
+  document.getElementById('dealModal').classList.remove('open');
+}
+document.getElementById('dealModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ── SHOW INTEREST (dealer) ────────────────────────────
+async function showInterest(dealId) {
+  const btn = document.getElementById('intBtn');
+  const msg = document.getElementById('intMsg');
+  const message = document.getElementById('int_msg').value.trim();
+  msg.classList.remove('show');
+
+  if (!curToken) { showMsg('intMsg','err','⚠ Please login as a dealer.'); return; }
+
+  btn.disabled = true; btn.textContent = 'Notifying farmer...';
+
+  try {
+    const res  = await fetch(API+'/deals/interest', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+curToken},
+      body: JSON.stringify({ deal_id: dealId, message })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showMsg('intMsg','ok','✅ Farmer notified! They will contact you soon.');
+      btn.textContent = 'Interest Sent ✓';
+      setTimeout(() => { closeModal(); loadDeals(); }, 2000);
+    } else {
+      showMsg('intMsg','err','⚠ '+(data.message||'Failed'));
+      btn.disabled=false; btn.textContent='✅ I\'m Interested — Notify Farmer';
+    }
+  } catch(e) {
+    showMsg('intMsg','err','⚠ Cannot connect to server.');
+    btn.disabled=false; btn.textContent='✅ I\'m Interested — Notify Farmer';
+  }
+}
+
+// ── LOAD MY DEALS (farmer) ────────────────────────────
+async function loadMyDeals() {
+  const c = document.getElementById('myDealsList');
+  c.innerHTML = '<div class="loading">Loading your deals...</div>';
+  if (!curToken) { c.innerHTML = '<div class="empty"><div class="ei">🔒</div><h3>Not logged in</h3></div>'; return; }
+
+  try {
+    const res  = await fetch(API+'/deals/my',{headers:{'Authorization':'Bearer '+curToken}});
+    const data = await res.json();
+
+    if (!data.success || !data.deals.length) {
+      c.innerHTML = `<div class="empty">
+        <div class="ei">📝</div><h3>No deals posted yet</h3>
+        <p>Post your first crop deal and dealers will reach out!</p>
+        <button class="btn-primary" style="max-width:200px;margin:16px auto 0" onclick="farmerTab('post')">Post a Deal</button>
+      </div>`;
+      return;
+    }
+
+    c.innerHTML = data.deals.map(d => `
+      <div class="my-deal-card" id="mdc-${d.id}">
+        <div class="mdc-hdr">
+          <div>
+            <div class="mdc-crop">${d.crop_type} ${d.grade!=='Mixed'?'· '+(d.grade==='A'||d.grade==='B'||d.grade==='C'?'Grade '+d.grade:d.grade):''}</div>
+            <div style="font-size:.78rem;color:var(--muted);margin-top:3px;">Posted ${ago(d.created_at)}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            ${sbadge(d.status)}
+            ${d.status==='active'?`
+              <button class="btn-close-deal" onclick="closeDeal(${d.id},'sold')">Mark Sold</button>
+              <button class="btn-close-deal" style="color:var(--muted);border-color:rgba(59,42,26,.2)" onclick="closeDeal(${d.id},'closed')">Close</button>
+            `:''}
+          </div>
+        </div>
+        <div class="mdc-stats">
+          <span class="mdc-stat">💰 <strong>₹${Number(d.asking_price).toLocaleString('en-IN')}</strong> / Qtl</span>
+          <span class="mdc-stat">⚖️ <strong>${d.quantity}</strong> Quintals</span>
+          <span class="mdc-stat">📍 ${d.city}, ${d.state}</span>
+        </div>
+        ${d.interest_count > 0 ? `
+          <div style="background:rgba(74,124,89,.1);border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:.85rem;color:var(--leaf-d);">
+            🔔 <strong>${d.interest_count} dealer${d.interest_count!=1?'s':''}</strong> ${d.interest_count==1?'is':'are'} interested in your deal!
+          </div>
+          <button class="btn-view-int" onclick="loadInterests(${d.id},this)">▼ View Interested Dealers (${d.interest_count})</button>
+          <div id="ints-${d.id}" style="display:none" class="int-list"></div>
+        ` : `<p style="font-size:.82rem;color:var(--muted)">No dealer interest yet. Share your deal for more reach!</p>`}
+      </div>`).join('');
+
+  } catch(e) {
+    c.innerHTML = `<div class="empty"><div class="ei">⚠️</div><h3>Cannot connect to server</h3></div>`;
+  }
+}
+
+// ── LOAD INTERESTS FOR A DEAL ─────────────────────────
+async function loadInterests(dealId, btn) {
+  const c = document.getElementById('ints-' + dealId);
+  if (c.style.display === 'block') {
+    c.style.display = 'none'; btn.textContent = '▼ View Interested Dealers';
+    return;
+  }
+  c.style.display = 'block'; btn.textContent = '▲ Hide Dealers';
+  c.innerHTML = '<div class="loading" style="padding:12px">Loading...</div>';
+
+  try {
+    const res  = await fetch(API+'/deals/'+dealId+'/interests',{headers:{'Authorization':'Bearer '+curToken}});
+    const data = await res.json();
+    if (!data.success||!data.interests.length) {
+      c.innerHTML = '<p style="font-size:.82rem;color:var(--muted);padding:8px 0">No interests yet.</p>'; return;
+    }
+    c.innerHTML = data.interests.map(i => `
+      <div class="int-card">
+        <div class="int-card-top">
+          <div class="int-dealer-name">🏪 ${i.business_name||i.dealer_name}</div>
+          <span class="int-time">${ago(i.created_at)}</span>
+        </div>
+        <div class="int-contact">
+          📞 <a href="tel:${i.dealer_phone}">${i.dealer_phone}</a> &nbsp;|&nbsp;
+          ✉️ <a href="mailto:${i.dealer_email}">${i.dealer_email}</a><br>
+          📍 ${i.dealer_city||''}, ${i.dealer_state||''} &nbsp;|&nbsp;
+          🏷️ ${i.dealer_category||''}
+          ${i.mandi_name ? ` &nbsp;|&nbsp; 🏪 ${i.mandi_name}` : ''}
+        </div>
+        ${i.message ? `<div class="int-msg">"${i.message}"</div>` : ''}
+      </div>`).join('');
+  } catch(e) {
+    c.innerHTML = '<p style="color:var(--danger);font-size:.82rem">Failed to load.</p>';
+  }
+}
+
+// ── CLOSE DEAL (farmer) ───────────────────────────────
+async function closeDeal(dealId, status) {
+  const label = status === 'sold' ? 'Mark this deal as SOLD?' : 'Close this deal?';
+  if (!confirm(label)) return;
+  try {
+    const res  = await fetch(API+'/deals/'+dealId+'/close',{
+      method:'PUT',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+curToken},
+      body: JSON.stringify({ status })
+    });
+    const data = await res.json();
+    if (data.success) loadMyDeals();
+  } catch(e) { alert('Cannot connect to server.'); }
+}
+
+// ── LOAD MY INTERESTS (dealer) ────────────────────────
+async function loadMyInterests() {
+  const c = document.getElementById('myIntList');
+  c.innerHTML = '<div class="loading">Loading your interests...</div>';
+  if (!curToken) { c.innerHTML = '<div class="empty"><div class="ei">🔒</div><h3>Not logged in</h3></div>'; return; }
+
+  try {
+    const res  = await fetch(API+'/deals/dealer/my-interests',{headers:{'Authorization':'Bearer '+curToken}});
+    const data = await res.json();
+
+    if (!data.success||!data.interests.length) {
+      c.innerHTML = `<div class="empty">
+        <div class="ei">💼</div><h3>No interests yet</h3>
+        <p>Browse deals and click "I'm Interested" to connect with farmers</p>
+        <button class="btn-primary" style="max-width:200px;margin:16px auto 0" onclick="dealerTab('browse')">Browse Deals</button>
+      </div>`; return;
+    }
+
+    c.innerHTML = data.interests.map(i => `
+      <div class="mir-card">
+        <div class="mir-top">
+          <div>
+            <div class="mir-crop">${i.crop_type} ${i.grade!=='Mixed'?'· '+(i.grade==='A'||i.grade==='B'||i.grade==='C'?'Grade '+i.grade:i.grade):''}</div>
+            <div class="mir-meta">📍 ${i.city}, ${i.state} · Interested ${ago(i.created_at)}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            ${sbadge(i.deal_status)}
+            <button class="btn-withdraw" onclick="withdraw(${i.deal_id})">Withdraw</button>
+          </div>
+        </div>
+        <div class="mir-prices">
+          <div class="mrp hl"><div class="mrp-lbl">Asking Price</div><div class="mrp-val">₹${Number(i.asking_price).toLocaleString('en-IN')} / Qtl</div></div>
+          <div class="mrp"><div class="mrp-lbl">Quantity</div><div class="mrp-val">${i.quantity} Qtl</div></div>
+          <div class="mrp"><div class="mrp-lbl">Farming Type</div><div class="mrp-val">${i.farming_type||'—'}</div></div>
+        </div>
+        <div class="farmer-contact-box">
+          <strong style="display:block;margin-bottom:4px;">🌾 Farmer Contact (${i.farmer_name})</strong>
+          ✉️ <a href="mailto:${i.farmer_email}" style="color:var(--leaf-d)">${i.farmer_email||'Email not provided'}</a><br>
+          📍 ${i.farmer_state||''} &nbsp;|&nbsp; 🏷️ ${i.farmer_category||''} ${i.land_size?'· '+i.land_size+' acres':''}
+        </div>
+        ${i.message?`<div class="int-msg" style="margin-top:8px">"${i.message}"</div>`:''}
+      </div>`).join('');
+
+  } catch(e) {
+    c.innerHTML = `<div class="empty"><div class="ei">⚠️</div><h3>Cannot connect to server</h3></div>`;
+  }
+}
+
+// ── WITHDRAW INTEREST (dealer) ────────────────────────
+async function withdraw(dealId) {
+  if (!confirm('Withdraw your interest from this deal?')) return;
+  try {
+    await fetch(API+'/deals/interest/'+dealId,{
+      method:'DELETE',headers:{'Authorization':'Bearer '+curToken}
+    });
+    loadMyInterests();
+  } catch(e) { alert('Cannot connect to server.'); }
+}
+
+// ── HELPER ────────────────────────────────────────────
+function showMsg(id, type, text) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'msg-box ' + type + ' show';
+}
+
+// ── INIT ──────────────────────────────────────────────
+window.addEventListener('load', function() {
+  detectUser();
+  updateHeader();
+
+  if (curRole === 'farmer') {
+    showView('v-farmer');
+    // farmer starts on post tab by default
+  } else if (curRole === 'dealer') {
+    showView('v-dealer');
+    dealerTab('browse');   // make sure browse tab is active
+    loadDeals();           // load all farmer deals immediately
+  }
+  // else show role selector
+});
+</script>
+</body>
+</html>

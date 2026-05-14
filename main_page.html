@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kisan Setu – Bridging Farmers to the World</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Gurmukhi:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --green: #2d6a4f;
+        --green-mid: #40916c;
+        --green-light: #74c69d;
+        --gold: #d4a017;
+        --gold-light: #f0c040;
+        --cream: #faf7f0;
+        --soil: #2c1a0e;
+        --text: #1a2e1a;
+        --muted: #6b7a6b;
+        --white: #ffffff;
+        --radius: 14px;
+      }
+
+      html,
+      body {
+        height: 100%;
+        font-family: "DM Sans", sans-serif;
+        background: var(--cream);
+        color: var(--text);
+        overflow-x: hidden;
+      }
+
+      /* ─── BACKGROUND TEXTURE ─── */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background:
+          radial-gradient(
+            ellipse 100% 60% at 0% 0%,
+            rgba(45, 106, 79, 0.08) 0%,
+            transparent 55%
+          ),
+          radial-gradient(
+            ellipse 80% 70% at 100% 100%,
+            rgba(212, 160, 23, 0.07) 0%,
+            transparent 55%
+          );
+        pointer-events: none;
+      }
+
+      /* ─── WRAPPER ─── */
+      .wrapper {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ─── HEADER ─── */
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 22px 48px;
+        border-bottom: 1px solid rgba(45, 106, 79, 0.12);
+        background: rgba(250, 247, 240, 0.85);
+        backdrop-filter: blur(12px);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-decoration: none;
+      }
+
+      /* SVG Logo Mark */
+      .logo-mark {
+        width: 52px;
+        height: 52px;
+        flex-shrink: 0;
+      }
+
+      .logo-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1;
+      }
+      .logo-title {
+        font-family: "Playfair Display", serif;
+        font-size: 1.75rem;
+        font-weight: 900;
+        color: var(--green);
+        letter-spacing: -0.02em;
+      }
+      .logo-subtitle {
+        font-size: 0.7rem;
+        font-weight: 500;
+        color: var(--gold);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin-top: 2px;
+      }
+
+      /* timestamp */
+      .header-time {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+      }
+      .time-main {
+        font-size: 1.5rem;
+        font-weight: 300;
+        color: var(--green);
+        letter-spacing: 0.04em;
+        font-variant-numeric: tabular-nums;
+      }
+      .time-date {
+        font-size: 0.72rem;
+        color: var(--muted);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      /* ─── MAIN CONTENT ─── */
+      main {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+        min-height: 0;
+      }
+
+      /* ─── LEFT: TEXT PANEL ─── */
+      .text-panel {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 60px 56px 60px 48px;
+        position: relative;
+      }
+
+      .lang-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(45, 106, 79, 0.08);
+        border: 1px solid rgba(45, 106, 79, 0.18);
+        border-radius: 30px;
+        padding: 5px 14px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--green-mid);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 24px;
+        width: fit-content;
+        transition: all 0.4s ease;
+      }
+      .lang-badge .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--green-light);
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.5;
+          transform: scale(0.7);
+        }
+      }
+
+      .slide-heading {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--text);
+        margin-bottom: 20px;
+        transition: all 0.5s ease;
+      }
+
+      .slide-description {
+        font-size: clamp(0.9rem, 1.5vw, 1.05rem);
+        line-height: 1.8;
+        color: var(--muted);
+        font-weight: 300;
+        max-width: 480px;
+        transition: all 0.5s ease;
+      }
+
+      /* progress dots */
+      .progress-dots {
+        display: flex;
+        gap: 8px;
+        margin-top: 36px;
+      }
+      .pdot {
+        height: 4px;
+        border-radius: 4px;
+        background: rgba(45, 106, 79, 0.2);
+        cursor: pointer;
+        transition: all 0.4s ease;
+        position: relative;
+        overflow: hidden;
+      }
+      .pdot.active {
+        background: rgba(45, 106, 79, 0.2);
+        width: 40px !important;
+      }
+      .pdot.active::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        background: var(--green-mid);
+        border-radius: 4px;
+        animation: fillBar var(--slide-duration, 5s) linear forwards;
+      }
+      @keyframes fillBar {
+        from {
+          width: 0;
+        }
+        to {
+          width: 100%;
+        }
+      }
+
+      /* slide counter */
+      .slide-counter {
+        margin-top: 14px;
+        font-size: 0.75rem;
+        color: var(--muted);
+        letter-spacing: 0.06em;
+      }
+      .slide-counter span {
+        color: var(--green-mid);
+        font-weight: 600;
+      }
+
+      /* ─── RIGHT: IMAGE SLIDER ─── */
+      .image-panel {
+        position: relative;
+        overflow: hidden;
+        background: var(--green);
+      }
+
+      .slide-img {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        opacity: 0;
+        transform: scale(1.06);
+        transition:
+          opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+          transform 6s ease;
+      }
+      .slide-img.active {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .slide-img.prev {
+        opacity: 0;
+        transform: scale(0.98);
+      }
+
+      /* Image overlay */
+      .slide-img::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(20, 50, 30, 0.35) 0%,
+          rgba(0, 0, 0, 0.1) 50%,
+          rgba(212, 160, 23, 0.15) 100%
+        );
+      }
+
+      /* image caption */
+      .img-caption {
+        position: absolute;
+        bottom: 28px;
+        right: 28px;
+        background: rgba(250, 247, 240, 0.9);
+        backdrop-filter: blur(8px);
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-size: 0.75rem;
+        color: var(--text);
+        font-weight: 500;
+        border: 1px solid rgba(45, 106, 79, 0.15);
+        z-index: 2;
+        transition: opacity 0.5s ease;
+        max-width: 200px;
+      }
+      .img-caption .cap-location {
+        color: var(--muted);
+        font-size: 0.65rem;
+        margin-top: 2px;
+      }
+
+      /* nav arrows on image */
+      .img-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 3;
+        display: flex;
+        gap: 10px;
+        right: 18px;
+        flex-direction: column;
+      }
+      .img-nav button {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(255, 255, 255, 0.4);
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(8px);
+        color: #fff;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: grid;
+        place-items: center;
+      }
+      .img-nav button:hover {
+        background: rgba(255, 255, 255, 0.3);
+        border-color: rgba(255, 255, 255, 0.7);
+      }
+
+      /* ─── BOTTOM LOGIN BAR ─── */
+      .login-bar {
+        padding: 32px 48px;
+        background: var(--white);
+        border-top: 1px solid rgba(45, 106, 79, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .login-bar-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .login-options {
+        display: flex;
+        gap: 14px;
+        flex: 1;
+        justify-content: center;
+      }
+
+      .login-btn {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 28px;
+        border-radius: var(--radius);
+        border: none;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.92rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.25s cubic-bezier(0.22, 0.9, 0.36, 1);
+        position: relative;
+        overflow: hidden;
+      }
+      .login-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.15);
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .login-btn:hover::before {
+        opacity: 1;
+      }
+      .login-btn:hover {
+        transform: translateY(-3px);
+      }
+      .login-btn:active {
+        transform: translateY(0);
+      }
+
+      .login-btn .btn-icon {
+        font-size: 1.4rem;
+        line-height: 1;
+      }
+      .login-btn .btn-text {
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+        line-height: 1.2;
+      }
+      .login-btn .btn-text small {
+        font-size: 0.68rem;
+        opacity: 0.75;
+        font-weight: 400;
+        margin-bottom: 1px;
+      }
+
+      .btn-farmer {
+        background: linear-gradient(135deg, #2d6a4f 0%, #40916c 100%);
+        color: #fff;
+        box-shadow: 0 6px 24px rgba(45, 106, 79, 0.3);
+      }
+      .btn-farmer:hover {
+        box-shadow: 0 10px 32px rgba(45, 106, 79, 0.4);
+      }
+
+      .btn-transporter {
+        background: linear-gradient(135deg, #b85c00 0%, #f97316 100%);
+        color: #fff;
+        box-shadow: 0 6px 24px rgba(249, 115, 22, 0.28);
+      }
+      .btn-transporter:hover {
+        box-shadow: 0 10px 32px rgba(249, 115, 22, 0.38);
+      }
+
+      .btn-dealer {
+        background: linear-gradient(135deg, #7c5a12 0%, #c9a84c 100%);
+        color: #fff;
+        box-shadow: 0 6px 24px rgba(201, 168, 76, 0.28);
+      }
+      .btn-dealer:hover {
+        box-shadow: 0 10px 32px rgba(201, 168, 76, 0.38);
+      }
+
+      /* ─── SLIDE CONTENT ANIMATIONS ─── */
+      .text-content {
+        position: relative;
+      }
+      .text-content.fade-out .lang-badge,
+      .text-content.fade-out .slide-heading,
+      .text-content.fade-out .slide-description {
+        opacity: 0;
+        transform: translateY(-12px);
+      }
+      .text-content.fade-in .lang-badge,
+      .text-content.fade-in .slide-heading,
+      .text-content.fade-in .slide-description {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      .text-content.visible .lang-badge,
+      .text-content.visible .slide-heading,
+      .text-content.visible .slide-description {
+        opacity: 1;
+        transform: translateY(0);
+        transition:
+          opacity 0.6s ease,
+          transform 0.6s ease;
+      }
+      .text-content.visible .lang-badge {
+        transition-delay: 0.05s;
+      }
+      .text-content.visible .slide-heading {
+        transition-delay: 0.15s;
+      }
+      .text-content.visible .slide-description {
+        transition-delay: 0.25s;
+      }
+
+      /* ─── SCROLL HINT ─── */
+      .scroll-hint {
+        position: absolute;
+        bottom: 32px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        opacity: 0.4;
+      }
+      .scroll-hint span {
+        font-size: 0.65rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .scroll-arrow {
+        width: 20px;
+        height: 20px;
+        border-right: 2px solid var(--muted);
+        border-bottom: 2px solid var(--muted);
+        transform: rotate(45deg);
+        animation: bob 0.9s ease-in-out infinite alternate;
+        margin-top: -6px;
+      }
+      @keyframes bob {
+        from {
+          transform: rotate(45deg) translateY(-3px);
+        }
+        to {
+          transform: rotate(45deg) translateY(3px);
+        }
+      }
+
+      /* ─── RESPONSIVE ─── */
+      @media (max-width: 900px) {
+        main {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto 55vw;
+        }
+        .text-panel {
+          padding: 40px 28px 30px;
+          order: 1;
+        }
+        .image-panel {
+          order: 2;
+          min-height: 55vw;
+        }
+        header {
+          padding: 16px 24px;
+        }
+        .logo-title {
+          font-size: 1.4rem;
+        }
+        .login-bar {
+          flex-direction: column;
+          padding: 24px 20px;
+          align-items: stretch;
+        }
+        .login-options {
+          flex-direction: column;
+        }
+        .login-btn {
+          width: 100%;
+        }
+        .login-bar-label {
+          text-align: center;
+        }
+        .img-nav {
+          right: 12px;
+        }
+      }
+      @media (max-width: 480px) {
+        .text-panel {
+          padding: 28px 20px 20px;
+        }
+        .slide-heading {
+          font-size: 1.6rem;
+        }
+        .header-time {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrapper">
+      <!-- ─── HEADER ─── -->
+      <header>
+        <a class="logo" href="#">
+          <!-- Kisan Setu SVG Logo -->
+          <svg
+            class="logo-mark"
+            viewBox="0 0 52 52"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <!-- Soil base -->
+            <ellipse
+              cx="26"
+              cy="44"
+              rx="20"
+              ry="5"
+              fill="#c8a87a"
+              opacity=".35"
+            />
+            <!-- Bridge arch -->
+            <path
+              d="M8 38 Q8 22 26 22 Q44 22 44 38"
+              stroke="#2d6a4f"
+              stroke-width="2.5"
+              fill="none"
+              stroke-linecap="round"
+            />
+            <!-- Bridge deck -->
+            <rect
+              x="6"
+              y="37"
+              width="40"
+              height="3.5"
+              rx="1.75"
+              fill="#2d6a4f"
+            />
+            <!-- Bridge pillars -->
+            <rect x="13" y="37" width="3" height="8" rx="1.5" fill="#40916c" />
+            <rect x="36" y="37" width="3" height="8" rx="1.5" fill="#40916c" />
+            <!-- Wheat stalk left -->
+            <line
+              x1="10"
+              y1="36"
+              x2="10"
+              y2="22"
+              stroke="#d4a017"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+            <ellipse
+              cx="10"
+              cy="20"
+              rx="2.5"
+              ry="4"
+              fill="#d4a017"
+              opacity=".9"
+            />
+            <ellipse
+              cx="8"
+              cy="25"
+              rx="2"
+              ry="3"
+              fill="#d4a017"
+              opacity=".7"
+              transform="rotate(-20 8 25)"
+            />
+            <!-- Wheat stalk right -->
+            <line
+              x1="42"
+              y1="36"
+              x2="42"
+              y2="22"
+              stroke="#d4a017"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+            <ellipse
+              cx="42"
+              cy="20"
+              rx="2.5"
+              ry="4"
+              fill="#d4a017"
+              opacity=".9"
+            />
+            <ellipse
+              cx="44"
+              cy="25"
+              rx="2"
+              ry="3"
+              fill="#d4a017"
+              opacity=".7"
+              transform="rotate(20 44 25)"
+            />
+            <!-- Sun -->
+            <circle cx="26" cy="13" r="5" fill="#f0c040" />
+            <line
+              x1="26"
+              y1="6"
+              x2="26"
+              y2="4"
+              stroke="#f0c040"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <line
+              x1="26"
+              y1="22"
+              x2="26"
+              y2="20"
+              stroke="#f0c040"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <line
+              x1="19"
+              y1="13"
+              x2="17"
+              y2="13"
+              stroke="#f0c040"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <line
+              x1="35"
+              y1="13"
+              x2="33"
+              y2="13"
+              stroke="#f0c040"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <line
+              x1="21"
+              y1="8"
+              x2="19.5"
+              y2="6.5"
+              stroke="#f0c040"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <line
+              x1="31"
+              y1="8"
+              x2="32.5"
+              y2="6.5"
+              stroke="#f0c040"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </svg>
+
+          <div class="logo-text">
+            <div class="logo-title">Kisan Setu</div>
+            <div class="logo-subtitle">Farmer Connect Platform</div>
+          </div>
+        </a>
+
+        <div class="header-time">
+          <div class="time-main" id="clock">--:--:--</div>
+          <div class="time-date" id="dateline">--- --, ----</div>
+        </div>
+      </header>
+
+      <!-- ─── MAIN ─── -->
+      <main>
+        <!-- LEFT TEXT PANEL -->
+        <div class="text-panel">
+          <div class="text-content visible" id="textContent">
+            <div class="lang-badge">
+              <div class="dot"></div>
+              <span id="langName">English</span>
+            </div>
+            <h2 class="slide-heading" id="slideHeading">
+              Bridging Farmers to Markets, Transport &amp; Trade
+            </h2>
+            <p class="slide-description" id="slideDesc">
+              Kisan Setu is a unified digital platform connecting farmers
+              directly with transporters and dealers across India. Discover
+              better prices, find reliable transport, and grow your agricultural
+              livelihood — all in one place.
+            </p>
+          </div>
+
+          <div class="progress-dots" id="progressDots"></div>
+          <div class="slide-counter">
+            <span id="curSlide">1</span> / <span id="totSlide">5</span>
+          </div>
+        </div>
+
+        <!-- RIGHT IMAGE PANEL -->
+        <div class="image-panel" id="imagePanel">
+          <!-- slides injected by JS -->
+          <div class="img-nav">
+            <button onclick="changeSlide(-1)" title="Previous">▲</button>
+            <button onclick="changeSlide(1)" title="Next">▼</button>
+          </div>
+          <div class="img-caption" id="imgCaption">
+            <div id="capTitle">Golden Harvest</div>
+            <div class="cap-location" id="capLoc">Punjab, India</div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ─── LOGIN BAR ─── -->
+      <div class="login-bar">
+        <div class="login-bar-label">Login as</div>
+        <div class="login-options">
+          <a class="login-btn btn-farmer" href="farmer_login_page.html">
+            <div class="btn-icon">🌾</div>
+            <div class="btn-text">
+              <small>I am a</small>
+              Farmer
+            </div>
+          </a>
+          <a
+            class="login-btn btn-transporter"
+            href="transporter_login_page.html"
+          >
+            <div class="btn-icon">🚛</div>
+            <div class="btn-text">
+              <small>I am a</small>
+              Transporter
+            </div>
+          </a>
+          <a class="login-btn btn-dealer" href="dealer_login_page.html">
+            <div class="btn-icon">🏪</div>
+            <div class="btn-text">
+              <small>I am a</small>
+              Dealer
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+    <!-- /wrapper -->
+
+    <script>
+      // ─── SLIDE DATA ───
+      const slides = [
+        {
+          lang: "English",
+          heading: "Bridging Farmers to Markets, Transport & Trade",
+          desc: `Kisan Setu is a digital platform designed to connect farmers directly with dealers and transporters, eliminating unnecessary middlemen in the agricultural supply chain.
+
+It helps farmers sell their crops at fair prices while enabling dealers to easily find reliable suppliers.
+
+By bringing farmers, buyers, and transporters onto one platform, Kisan Setu creates a more transparent and efficient agricultural marketplace.
+
+The platform also aims to support farmers by providing useful information about market demand and available opportunities.
+
+Our goal is to make agricultural trade simpler, faster, and more beneficial for everyone involved in the farming ecosystem.`,
+          image:
+            "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=900&q=80",
+          capTitle: "Golden Harvest",
+          capLoc: "Punjab, India",
+        },
+
+        {
+          lang: "हिन्दी",
+          heading: "किसानों को बाजार, परिवहन और व्यापार से जोड़ना",
+          desc: `किसान सेतु एक डिजिटल प्लेटफ़ॉर्म है जिसे किसानों को सीधे डीलरों और ट्रांसपोर्टरों से जोड़ने के लिए बनाया गया है, जिससे कृषि आपूर्ति श्रृंखला में अनावश्यक बिचौलियों की भूमिका कम हो सके।
+
+यह किसानों को अपनी फसल उचित मूल्य पर बेचने में मदद करता है और डीलरों को भरोसेमंद सप्लायर आसानी से ढूंढने का अवसर देता है।
+
+किसानों, खरीदारों और ट्रांसपोर्टरों को एक ही मंच पर लाकर किसान सेतु कृषि व्यापार को अधिक पारदर्शी और प्रभावी बनाता है।
+
+यह प्लेटफ़ॉर्म किसानों को बाज़ार की मांग और उपलब्ध अवसरों से जुड़ी उपयोगी जानकारी भी प्रदान करने का प्रयास करता है।
+
+हमारा उद्देश्य कृषि व्यापार को सरल, तेज़ और सभी के लिए अधिक लाभदायक बनाना है।`,
+          image:
+            "https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=900&q=80",
+          capTitle: "गेहूँ के खेत",
+          capLoc: "उत्तर प्रदेश, भारत",
+        },
+
+        {
+          lang: "मराठी",
+          heading: "शेतकऱ्यांना बाजार, वाहतूक आणि व्यापाराशी जोडणे",
+          desc: `किसान सेतु हे एक डिजिटल व्यासपीठ आहे जे शेतकऱ्यांना थेट व्यापारी आणि वाहतूकदारांशी जोडण्यासाठी तयार करण्यात आले आहे, ज्यामुळे कृषी पुरवठा साखळीतील अनावश्यक मध्यस्थ कमी होतात.
+
+यामुळे शेतकरी आपल्या पिकांना योग्य दराने विकू शकतात आणि व्यापाऱ्यांना विश्वासार्ह पुरवठादार सहज सापडतात.
+
+शेतकरी, खरेदीदार आणि वाहतूकदार यांना एकाच व्यासपीठावर आणून किसान सेतु कृषी व्यापार अधिक पारदर्शक आणि कार्यक्षम बनवतो.
+
+हे व्यासपीठ शेतकऱ्यांना बाजारातील मागणी आणि उपलब्ध संधींबद्दल उपयुक्त माहिती देण्याचाही प्रयत्न करते.
+
+आमचे उद्दिष्ट कृषी व्यापार अधिक सोपा, जलद आणि सर्वांसाठी अधिक फायदेशीर बनवणे आहे.`,
+          image:
+            "https://images.unsplash.com/photo-1560493676-04071c5f467b?w=900&q=80",
+          capTitle: "कापूस शेती",
+          capLoc: "विदर्भ, महाराष्ट्र",
+        },
+
+        {
+          lang: "ਪੰਜਾਬੀ",
+          heading: "ਕਿਸਾਨਾਂ ਨੂੰ ਮੰਡੀ, ਟਰਾਂਸਪੋਰਟ ਅਤੇ ਵਪਾਰ ਨਾਲ ਜੋੜਨਾ",
+          desc: `ਕਿਸਾਨ ਸੇਤੂ ਇੱਕ ਡਿਜ਼ਿਟਲ ਪਲੇਟਫਾਰਮ ਹੈ ਜੋ ਕਿਸਾਨਾਂ ਨੂੰ ਸਿੱਧੇ ਡੀਲਰਾਂ ਅਤੇ ਟਰਾਂਸਪੋਰਟਰਾਂ ਨਾਲ ਜੋੜਨ ਲਈ ਬਣਾਇਆ ਗਿਆ ਹੈ, ਤਾਂ ਜੋ ਖੇਤੀਬਾੜੀ ਸਪਲਾਈ ਚੇਨ ਵਿੱਚੋਂ ਬੇਲੋੜੇ ਵਿਚੋਲਿਆਂ ਦੀ ਭੂਮਿਕਾ ਘੱਟ ਹੋ ਸਕੇ।
+
+ਇਹ ਕਿਸਾਨਾਂ ਨੂੰ ਆਪਣੀਆਂ ਫ਼ਸਲਾਂ ਨਿਆਂਯਪੂਰਨ ਕੀਮਤਾਂ ’ਤੇ ਵੇਚਣ ਵਿੱਚ ਮਦਦ ਕਰਦਾ ਹੈ ਅਤੇ ਡੀਲਰਾਂ ਨੂੰ ਭਰੋਸੇਯੋਗ ਸਪਲਾਇਰ ਆਸਾਨੀ ਨਾਲ ਲੱਭਣ ਦਾ ਮੌਕਾ ਦਿੰਦਾ ਹੈ।
+
+ਕਿਸਾਨਾਂ, ਖਰੀਦਦਾਰਾਂ ਅਤੇ ਟਰਾਂਸਪੋਰਟਰਾਂ ਨੂੰ ਇੱਕੋ ਪਲੇਟਫਾਰਮ ’ਤੇ ਲਿਆ ਕੇ ਕਿਸਾਨ ਸੇਤੂ ਖੇਤੀਬਾੜੀ ਵਪਾਰ ਨੂੰ ਹੋਰ ਪਾਰਦਰਸ਼ੀ ਅਤੇ ਪ੍ਰਭਾਵਸ਼ਾਲੀ ਬਣਾਉਂਦਾ ਹੈ।
+
+ਇਹ ਪਲੇਟਫਾਰਮ ਕਿਸਾਨਾਂ ਨੂੰ ਬਾਜ਼ਾਰ ਦੀ ਮੰਗ ਅਤੇ ਉਪਲਬਧ ਮੌਕਿਆਂ ਬਾਰੇ ਲਾਭਦਾਇਕ ਜਾਣਕਾਰੀ ਵੀ ਪ੍ਰਦਾਨ ਕਰਦਾ ਹੈ।
+
+ਸਾਡਾ ਉਦੇਸ਼ ਖੇਤੀਬਾੜੀ ਵਪਾਰ ਨੂੰ ਸੌਖਾ, ਤੇਜ਼ ਅਤੇ ਹਰ ਕਿਸੇ ਲਈ ਹੋਰ ਲਾਭਦਾਇਕ ਬਣਾਉਣਾ ਹੈ।`,
+          image:
+            "https://images.unsplash.com/photo-1523741543316-beb7fc7023d8?w=900&q=80",
+          capTitle: "ਕਣਕ ਦੀ ਫ਼ਸਲ",
+          capLoc: "ਪੰਜਾਬ, ਭਾਰਤ",
+        },
+
+        {
+          lang: "অসমীয়া",
+          heading: "কৃষকসকলক বজাৰ, পৰিবহণ আৰু ব্যৱসায়ৰ সৈতে সংযোগ কৰা",
+          desc: `কিষাণ সেতু হৈছে এটা ডিজিটেল প্লেটফৰ্ম যাক কৃষকসকলক সোজাকৈ ডিলাৰ আৰু পৰিবহণকাৰীৰ সৈতে সংযোগ কৰিবলৈ তৈয়াৰ কৰা হৈছে, যাতে কৃষি যোগান শৃংখলাত অপ্রয়োজনীয় মাজলীয়া মানুহৰ ভূমিকা হ্ৰাস পায়।
+
+ই কৃষকসকলক নিজৰ ফচল ন্যায্য মূল্যত বিক্ৰী কৰিবলৈ সহায় কৰে আৰু ডিলাৰসকলক বিশ্বাসযোগ্য যোগানকাৰী সহজে বিচাৰি পাবলৈ সহায় কৰে।
+
+কৃষক, ক্ৰেতা আৰু পৰিবহণকাৰীসকলক একেটা প্লেটফৰ্মত আনিয়াই কিষাণ সেতু কৃষি ব্যৱসায়ক অধিক স্বচ্ছ আৰু কাৰ্যক্ষম কৰি তোলে।
+
+এই প্লেটফৰ্মে কৃষকসকলক বজাৰৰ চাহিদা আৰু উপলব্ধ সুযোগসমূহৰ বিষয়ে উপকাৰী তথ্যো প্ৰদান কৰাৰ চেষ্টা কৰে।
+
+আমাৰ লক্ষ্য হৈছে কৃষি ব্যৱসায়ক অধিক সহজ, ত্বৰিত আৰু সকলোৰে বাবে অধিক লাভজনক কৰা।`,
+          image:
+            "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=900&q=80",
+          capTitle: "সেউজ ধানখেত",
+          capLoc: "অসম, ভাৰত",
+        },
+      ];
+
+      const DURATION = 5000; // ms per slide
+      let current = 0;
+      let timer = null;
+      let isAnimating = false;
+
+      // Build image slides
+      const panel = document.getElementById("imagePanel");
+      slides.forEach((s, i) => {
+        const div = document.createElement("div");
+        div.className = "slide-img" + (i === 0 ? " active" : "");
+        div.style.backgroundImage = `url('${s.image}')`;
+        div.id = "img-" + i;
+        panel.insertBefore(div, panel.firstChild);
+      });
+
+      // Build progress dots
+      const dotsEl = document.getElementById("progressDots");
+      slides.forEach((_, i) => {
+        const d = document.createElement("div");
+        d.className = "pdot" + (i === 0 ? " active" : "");
+        d.style.width = i === 0 ? "40px" : "16px";
+        d.addEventListener("click", () => goToSlide(i));
+        dotsEl.appendChild(d);
+      });
+      document.getElementById("totSlide").textContent = slides.length;
+
+      function updateDots(idx) {
+        document.querySelectorAll(".pdot").forEach((d, i) => {
+          d.classList.toggle("active", i === idx);
+          d.style.width = i === idx ? "40px" : "16px";
+          // Reset animation by re-cloning
+          if (i === idx) {
+            const clone = d.cloneNode(true);
+            clone.addEventListener("click", () => goToSlide(i));
+            d.parentNode.replaceChild(clone, d);
+          }
+        });
+      }
+
+      function goToSlide(idx) {
+        if (isAnimating || idx === current) return;
+        isAnimating = true;
+        clearInterval(timer);
+
+        const prev = current;
+        current = idx;
+
+        // Image transition
+        const imgs = document.querySelectorAll(".slide-img");
+        imgs[prev].classList.remove("active");
+        imgs[prev].classList.add("prev");
+        setTimeout(() => imgs[prev].classList.remove("prev"), 1000);
+        imgs[current].classList.add("active");
+
+        // Caption
+        document.getElementById("capTitle").textContent = slides[current].capTitle;
+        document.getElementById("capLoc").textContent = slides[current].capLoc;
+
+        // Text transition
+        const tc = document.getElementById("textContent");
+        tc.classList.remove("visible");
+        tc.classList.add("fade-out");
+
+        setTimeout(() => {
+          document.getElementById("langName").textContent = slides[current].lang;
+            
+          document.getElementById("slideHeading").textContent = slides[current].heading;
+
+          document.getElementById('slideDesc').innerText = slides[current].desc;
+
+          document.getElementById("curSlide").textContent = current + 1;
+          tc.classList.remove("fade-out");
+          tc.classList.add("fade-in");
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              tc.classList.remove("fade-in");
+              tc.classList.add("visible");
+              isAnimating = false;
+            });
+          });
+        }, 450);
+
+        updateDots(current);
+        startTimer();
+      }
+
+      function changeSlide(dir) {
+        const next = (current + dir + slides.length) % slides.length;
+        goToSlide(next);
+      }
+
+      function startTimer() {
+        clearInterval(timer);
+        timer = setInterval(() => changeSlide(1), DURATION);
+      }
+
+      // Start auto-play
+      startTimer();
+
+      // ─── CLOCK ───
+      const days = [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+      ];
+      const months = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+      ];
+
+      function updateClock() {
+        const now = new Date();
+        const h = String(now.getHours()).padStart(2, "0");
+        const m = String(now.getMinutes()).padStart(2, "0");
+        const s = String(now.getSeconds()).padStart(2, "0");
+        document.getElementById("clock").textContent = `${h}:${m}:${s}`;
+
+        const dayName = days[now.getDay()];
+        const monthName = months[now.getMonth()];
+        const date = now.getDate();
+        const year = now.getFullYear();
+        document.getElementById("dateline").textContent =
+          `${dayName}, ${monthName} ${date}, ${year}`;
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+    </script>
+  </body>
+</html>

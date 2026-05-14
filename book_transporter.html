@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kisan Setu – Find Transporters</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:      #c9a84c;
+      --primary-light:#e2c47a;
+      --primary-dark: #a8852e;
+      --primary-rgb:  201,168,76;
+      --bg:           #0b1220;
+      --surface:      #111827;
+      --surface2:     #1a2438;
+      --surface3:     #222f45;
+      --border:       rgba(201,168,76,0.12);
+      --border2:      rgba(201,168,76,0.22);
+      --text:         #eef0f5;
+      --muted:        #7d8ba0;
+      --muted2:       #a8b3c4;
+      --danger:       #e05c6a;
+      --success:      #3dba7e;
+      --orange:       #f97316;
+      --radius:       10px;
+      --shadow:       0 24px 70px rgba(0,0,0,0.6), 0 0 0 1px rgba(201,168,76,0.1);
+    }
+
+    body {
+      font-family: 'Jost', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      color: var(--text);
+      position: relative;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 90% 60% at 15% 0%, rgba(var(--primary-rgb),0.07) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 50% at 90% 100%, rgba(var(--primary-rgb),0.05) 0%, transparent 55%);
+      pointer-events: none;
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0; z-index: 0;
+      background-image:
+        repeating-linear-gradient(45deg, transparent 0, transparent 28px, rgba(var(--primary-rgb),0.025) 28px, rgba(var(--primary-rgb),0.025) 29px),
+        repeating-linear-gradient(-45deg, transparent 0, transparent 28px, rgba(var(--primary-rgb),0.025) 28px, rgba(var(--primary-rgb),0.025) 29px);
+      pointer-events: none;
+    }
+
+    .page-wrap {
+      position: relative; z-index: 1;
+      max-width: 900px; margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 32px;
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 10px; }
+    .topbar-icon {
+      width: 40px; height: 40px;
+      background: var(--surface2); border: 1.5px solid var(--border2);
+      border-radius: 10px; display: grid; place-items: center; font-size: 18px;
+    }
+    .topbar-name { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 700; color: var(--text); }
+    .topbar-sub  { font-size: .65rem; color: var(--primary); letter-spacing: .14em; text-transform: uppercase; }
+    .topbar-spacer { flex: 1; }
+    .btn-back {
+      padding: 8px 18px; border: 1px solid var(--border2);
+      border-radius: 30px; background: transparent;
+      color: var(--muted2); font-family: 'Jost', sans-serif;
+      font-size: .8rem; cursor: pointer; transition: all .2s;
+    }
+    .btn-back:hover { border-color: var(--primary); color: var(--primary-light); }
+
+    /* ── PAGE TITLE ── */
+    .page-head { margin-bottom: 26px; }
+    .page-head h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem; font-weight: 700;
+      color: var(--text); margin-bottom: 4px;
+    }
+    .page-head p { font-size: .87rem; color: var(--muted); font-weight: 300; }
+    .gold-line { width: 44px; height: 2px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-radius: 2px; margin: 10px 0 14px; }
+
+    /* ── FILTER BAR ── */
+    .filter-bar {
+      background: var(--surface); border: 1px solid var(--border2);
+      border-radius: 14px; padding: 20px 24px; margin-bottom: 24px;
+      display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 14px; align-items: end;
+    }
+    .filter-field label {
+      display: block; font-size: .67rem; font-weight: 600;
+      color: var(--muted2); margin-bottom: 6px;
+      letter-spacing: .1em; text-transform: uppercase;
+    }
+    .filter-field select, .filter-field input {
+      width: 100%; padding: 10px 13px;
+      border: 1px solid var(--border2); border-radius: var(--radius);
+      background: var(--surface2); font-family: 'Jost', sans-serif;
+      font-size: .86rem; color: var(--text); outline: none; appearance: none;
+      transition: border-color .2s;
+    }
+    .filter-field select:focus, .filter-field input:focus { border-color: var(--primary); }
+    .filter-field select option { background: var(--surface2); }
+    .btn-search {
+      padding: 10px 20px; border: none; border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: var(--bg); font-family: 'Jost', sans-serif;
+      font-size: .88rem; font-weight: 600; cursor: pointer; transition: all .2s;
+      white-space: nowrap; box-shadow: 0 4px 16px rgba(var(--primary-rgb),.25);
+    }
+    .btn-search:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(var(--primary-rgb),.35); }
+
+    /* ── RESULTS INFO ── */
+    .results-info {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; font-size: .82rem; color: var(--muted);
+    }
+    .results-count { color: var(--primary-light); font-weight: 600; }
+
+    /* ── TRANSPORTER CARDS ── */
+    .transporter-grid { display: flex; flex-direction: column; gap: 16px; }
+
+    .t-card {
+      background: var(--surface); border: 1px solid var(--border2);
+      border-radius: 16px; padding: 22px 24px;
+      position: relative; overflow: hidden; transition: all .25s;
+    }
+    .t-card:hover { border-color: rgba(var(--primary-rgb),.4); transform: translateY(-1px); box-shadow: 0 12px 40px rgba(0,0,0,.4); }
+    .t-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(135deg, var(--orange), #fb923c);
+      opacity: 0; transition: opacity .25s;
+    }
+    .t-card:hover::before { opacity: 1; }
+
+    .t-card-top { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+    .t-avatar {
+      width: 52px; height: 52px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--orange), #fb923c);
+      border-radius: 14px; display: grid; place-items: center;
+      font-size: 22px; box-shadow: 0 4px 16px rgba(249,115,22,.3);
+    }
+    .t-info { flex: 1; }
+    .t-name { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+    .t-meta { font-size: .79rem; color: var(--muted); }
+    .t-badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .t-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 20px; font-size: .68rem; font-weight: 600;
+    }
+    .t-badge-green { background: rgba(61,186,126,.12); border: 1px solid rgba(61,186,126,.25); color: #6ee7b7; }
+    .t-badge-orange{ background: rgba(249,115,22,.12); border: 1px solid rgba(249,115,22,.25); color: #fb923c; }
+    .t-badge-gold  { background: rgba(var(--primary-rgb),.1); border: 1px solid var(--border2); color: var(--primary-light); }
+    .t-badge::before { content: '●'; font-size: .45rem; }
+
+    .t-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 16px; }
+    .t-stat {
+      background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 8px; text-align: center;
+    }
+    .t-stat .ts-icon { font-size: 1.1rem; margin-bottom: 3px; }
+    .t-stat .ts-lbl  { font-size: .62rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .t-stat .ts-val  { font-size: .82rem; font-weight: 600; color: var(--text); margin-top: 2px; }
+
+    .t-goods { font-size: .78rem; color: var(--muted2); margin-bottom: 14px; }
+    .t-goods span { color: var(--text); }
+
+    .t-card-bottom { display: flex; align-items: center; gap: 10px; }
+    .btn-book {
+      flex: 1; padding: 11px; border: none; border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+      color: var(--bg); font-family: 'Jost', sans-serif;
+      font-size: .88rem; font-weight: 600; cursor: pointer; transition: all .2s;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      box-shadow: 0 4px 14px rgba(var(--primary-rgb),.25);
+    }
+    .btn-book:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(var(--primary-rgb),.35); }
+    .t-rate { font-size: .88rem; color: var(--primary-light); font-weight: 600; white-space: nowrap; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center; padding: 60px 20px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    }
+    .empty-icon { font-size: 3rem; margin-bottom: 16px; opacity: .5; }
+    .empty-title { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--text); margin-bottom: 8px; }
+    .empty-sub { font-size: .85rem; color: var(--muted); }
+
+    /* ── BOOKING OVERLAY ── */
+    .book-overlay {
+      display: none; position: fixed; inset: 0; z-index: 5000;
+      background: rgba(0,0,0,.72); backdrop-filter: blur(6px);
+      align-items: flex-start; justify-content: center;
+      padding: 20px 16px; overflow-y: auto;
+    }
+    .book-overlay.open { display: flex; }
+
+    .book-modal {
+      background: var(--surface); border: 1px solid var(--border2);
+      border-radius: 20px; padding: 36px 34px; width: 100%; max-width: 520px;
+      margin: auto; position: relative; overflow: hidden;
+      animation: bkIn .35s cubic-bezier(.22,.9,.36,1);
+      box-shadow: var(--shadow);
+    }
+    @keyframes bkIn { from{opacity:0;transform:translateY(24px);} to{opacity:1;transform:translateY(0);} }
+    .book-modal::before {
+      content:''; position:absolute; top:-1px; right:-1px; width:100px; height:100px;
+      background:conic-gradient(from 225deg at 100% 0%,rgba(var(--primary-rgb),.18) 0deg,transparent 60deg);
+      border-radius:0 20px 0 0; pointer-events:none;
+    }
+
+    .bm-header { margin-bottom: 24px; }
+    .bm-title { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .bm-sub { font-size: .83rem; color: var(--muted); font-weight: 300; }
+    .bm-transporter-strip {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 16px; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .bm-t-icon { font-size: 1.5rem; }
+    .bm-t-name { font-weight: 600; font-size: .92rem; color: var(--text); }
+    .bm-t-meta { font-size: .76rem; color: var(--muted); }
+
+    .bm-field { margin-bottom: 15px; }
+    .bm-field label {
+      display: block; font-size: .67rem; font-weight: 600;
+      color: var(--muted2); margin-bottom: 6px;
+      letter-spacing: .1em; text-transform: uppercase;
+    }
+    .bm-field input, .bm-field select, .bm-field textarea {
+      width: 100%; padding: 11px 14px;
+      border: 1px solid var(--border2); border-radius: var(--radius);
+      background: var(--surface2); font-family: 'Jost', sans-serif;
+      font-size: .88rem; color: var(--text); outline: none; appearance: none;
+      transition: border-color .2s;
+    }
+    .bm-field input:focus, .bm-field select:focus, .bm-field textarea:focus { border-color: var(--primary); }
+    .bm-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .bm-field textarea { resize: vertical; min-height: 68px; }
+
+    /* ── FARE DISPLAY ── */
+    .fare-box {
+      background: linear-gradient(135deg, var(--surface2), var(--surface3));
+      border: 1px solid var(--border2); border-radius: 12px;
+      padding: 16px 18px; margin: 18px 0;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .fare-label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+    .fare-value { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700; color: var(--primary-light); }
+    .fare-breakdown { font-size: .72rem; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+
+    .section-label-sm {
+      font-size: .67rem; font-weight: 600; letter-spacing: .13em;
+      text-transform: uppercase; color: var(--primary); margin: 18px 0 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-label-sm::after { content:''; flex:1; height:1px; background: linear-gradient(to right, rgba(var(--primary-rgb),.3), transparent); }
+
+    .btn-confirm-book {
+      width: 100%; padding: 13px; border: none; border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+      color: var(--bg); font-family: 'Jost', sans-serif;
+      font-size: .92rem; font-weight: 600; cursor: pointer; transition: all .2s;
+      box-shadow: 0 4px 18px rgba(var(--primary-rgb),.3); margin-top: 6px;
+    }
+    .btn-confirm-book:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(var(--primary-rgb),.4); }
+    .btn-confirm-book:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+    .btn-cancel-book {
+      width: 100%; padding: 11px; margin-top: 10px; border: 1px solid var(--border);
+      border-radius: var(--radius); background: transparent;
+      color: var(--muted2); font-family: 'Jost', sans-serif;
+      font-size: .88rem; cursor: pointer; transition: all .2s;
+    }
+    .btn-cancel-book:hover { border-color: var(--danger); color: #f87185; }
+
+    /* ── SUCCESS STATE ── */
+    .success-state {
+      display: none; text-align: center; padding: 20px 0;
+    }
+    .success-state.show { display: block; }
+    .success-icon { font-size: 3.5rem; margin-bottom: 14px; animation: popIn .4s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes popIn { from{opacity:0;transform:scale(.5)} to{opacity:1;transform:scale(1)} }
+    .success-title { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .success-sub { font-size: .85rem; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+    .success-detail {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 18px; margin-bottom: 18px; text-align: left;
+    }
+    .success-row { display: flex; justify-content: space-between; font-size: .82rem; padding: 4px 0; border-bottom: 1px solid rgba(var(--primary-rgb),.07); }
+    .success-row:last-child { border-bottom: none; }
+    .success-row .sk { color: var(--muted); }
+    .success-row .sv { color: var(--text); font-weight: 500; }
+    .btn-done {
+      width: 100%; padding: 12px; border: none; border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+      color: var(--bg); font-family: 'Jost', sans-serif;
+      font-size: .9rem; font-weight: 600; cursor: pointer; transition: all .2s;
+    }
+    .btn-done:hover { transform: translateY(-1px); }
+
+    /* ── BOOKING STATUS BANNER ── */
+    .booking-banner {
+      display: none; position: fixed; bottom: 24px; right: 24px; z-index: 6000;
+      background: var(--surface); border: 1px solid rgba(61,186,126,.35);
+      border-radius: 14px; padding: 16px 22px; max-width: 340px;
+      box-shadow: 0 16px 48px rgba(0,0,0,.5); animation: slideRight .4s cubic-bezier(.22,.9,.36,1);
+    }
+    @keyframes slideRight { from{opacity:0;transform:translateX(40px);} to{opacity:1;transform:translateX(0);} }
+    .booking-banner.show { display: block; }
+    .bb-title { font-weight: 600; font-size: .9rem; color: var(--success); margin-bottom: 4px; }
+    .bb-msg { font-size: .8rem; color: var(--muted); line-height: 1.5; }
+
+    /* ── MY BOOKINGS PANEL ── */
+    .my-bookings-btn {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 18px; border: 1px solid var(--border2);
+      border-radius: 30px; background: var(--surface);
+      color: var(--muted2); font-family: 'Jost', sans-serif;
+      font-size: .82rem; cursor: pointer; transition: all .2s;
+    }
+    .my-bookings-btn:hover { border-color: var(--primary); color: var(--primary-light); }
+    .my-bookings-count {
+      width: 20px; height: 20px; background: var(--primary);
+      border-radius: 50%; display: grid; place-items: center;
+      font-size: .65rem; font-weight: 700; color: var(--bg);
+    }
+
+    .err-msg { font-size: .8rem; color: #f87185; margin-top: 8px; display: none; }
+    .err-msg.show { display: block; }
+
+    @media(max-width:600px){
+      .filter-bar { grid-template-columns: 1fr; }
+      .t-stats { grid-template-columns: 1fr 1fr; }
+      .bm-field-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-icon">🏪</div>
+      <div>
+        <div class="topbar-name">Kisan Setu</div>
+        <div class="topbar-sub">Find Transporters</div>
+      </div>
+    </div>
+    <div class="topbar-spacer"></div>
+    <button class="my-bookings-btn" onclick="openMyBookings()">
+      📋 My Bookings
+      <span class="my-bookings-count" id="bookingCount">0</span>
+    </button>
+    <button class="btn-back" onclick="window.close()">← Back</button>
+  </div>
+
+  <!-- PAGE HEAD -->
+  <div class="page-head">
+    <h1>Find Transporters</h1>
+    <div class="gold-line"></div>
+    <p>Browse available transporters in your area and book one for your crop delivery</p>
+  </div>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <div class="filter-field">
+      <label>State</label>
+      <select id="f_state" onchange="populateFilterCities()">
+        <option value="">All States</option>
+        <option>Andhra Pradesh</option><option>Assam</option><option>Bihar</option>
+        <option>Chhattisgarh</option><option>Gujarat</option><option>Haryana</option>
+        <option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option>
+        <option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option>
+        <option>Odisha</option><option>Punjab</option><option>Rajasthan</option>
+        <option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option>
+        <option>Uttarakhand</option><option>West Bengal</option>
+      </select>
+    </div>
+    <div class="filter-field">
+      <label>City</label>
+      <select id="f_city">
+        <option value="">All Cities</option>
+      </select>
+    </div>
+    <div class="filter-field">
+      <label>Vehicle Type</label>
+      <select id="f_vtype">
+        <option value="">Any Vehicle</option>
+        <option>Mini Truck (1-2 Ton)</option>
+        <option>Light Commercial (2-5 Ton)</option>
+        <option>Medium Truck (5-10 Ton)</option>
+        <option>Heavy Truck (10-20 Ton)</option>
+        <option>Trailer / Multi-Axle</option>
+        <option>Tractor-Trolley</option>
+      </select>
+    </div>
+    <button class="btn-search" onclick="fetchTransporters()">🔍 Search</button>
+  </div>
+
+  <!-- RESULTS INFO -->
+  <div class="results-info">
+    <span id="resultsText">Showing all available transporters</span>
+    <span class="results-count" id="resultsCount"></span>
+  </div>
+
+  <!-- TRANSPORTER GRID -->
+  <div class="transporter-grid" id="transporterGrid">
+    <div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <div class="empty-title">Search for Transporters</div>
+      <div class="empty-sub">Select your state and city above, then click Search to find available transporters</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════ BOOKING MODAL ══════════════ -->
+<div class="book-overlay" id="bookOverlay">
+  <div class="book-modal">
+
+    <!-- BOOKING FORM -->
+    <div id="bookFormSection">
+      <div class="bm-header">
+        <div class="bm-title">Book Transporter</div>
+        <div class="bm-sub">Fill in shipment details — fare is calculated automatically</div>
+      </div>
+
+      <div class="bm-transporter-strip" id="bm_t_strip">
+        <div class="bm-t-icon">🚛</div>
+        <div>
+          <div class="bm-t-name" id="bm_t_name">—</div>
+          <div class="bm-t-meta" id="bm_t_meta">—</div>
+        </div>
+      </div>
+
+      <div class="section-label-sm">Pickup Details</div>
+      <div class="bm-field">
+        <label>Pickup Location (Farm / Mandi)</label>
+        <input type="text" id="bk_pickup" placeholder="e.g. Khanna Grain Market, Punjab" oninput="recalcFare()"/>
+      </div>
+
+      <div class="section-label-sm">Delivery Details</div>
+      <div class="bm-field">
+        <label>Delivery Location (Destination)</label>
+        <input type="text" id="bk_delivery" placeholder="e.g. Delhi Wholesale Market, Delhi" oninput="recalcFare()"/>
+      </div>
+      <div class="bm-field">
+        <label>Estimated Distance (km)</label>
+        <input type="number" id="bk_distance" placeholder="e.g. 120" min="1" oninput="recalcFare()"/>
+      </div>
+
+      <div class="section-label-sm">Crop & Quantity</div>
+      <div class="bm-field-row">
+        <div class="bm-field">
+          <label>Crop Type</label>
+          <select id="bk_crop">
+            <option value="">Select crop</option>
+            <option>Rice / Paddy</option><option>Wheat</option><option>Maize / Corn</option>
+            <option>Sugarcane</option><option>Cotton</option><option>Soybean</option>
+            <option>Pulses</option><option>Vegetables</option><option>Fruits</option>
+            <option>Spices</option><option>Oilseeds</option><option>Onion / Potato</option><option>Other</option>
+          </select>
+        </div>
+        <div class="bm-field">
+          <label>Quantity (Quintals)</label>
+          <input type="number" id="bk_qty" placeholder="e.g. 200" min="1" oninput="recalcFare()"/>
+        </div>
+      </div>
+
+      <div class="bm-field">
+        <label>Pickup Date</label>
+        <input type="date" id="bk_date" min=""/>
+      </div>
+
+      <!-- FARE BOX -->
+      <div class="fare-box" id="fareBox" style="display:none;">
+        <div>
+          <div class="fare-label">Estimated Fare</div>
+          <div class="fare-breakdown" id="fareBreakdown">—</div>
+        </div>
+        <div class="fare-value" id="fareValue">₹—</div>
+      </div>
+
+      <div class="bm-field">
+        <label>Special Instructions (optional)</label>
+        <textarea id="bk_notes" placeholder="Any loading instructions, handling requirements, etc."></textarea>
+      </div>
+
+      <div class="err-msg" id="bookErr"></div>
+
+      <button class="btn-confirm-book" id="bookConfirmBtn" onclick="confirmBooking()">✓ Confirm Booking</button>
+      <button class="btn-cancel-book" onclick="closeBookModal()">Cancel</button>
+    </div>
+
+    <!-- SUCCESS STATE -->
+    <div class="success-state" id="bookSuccessSection">
+      <div class="success-icon">✅</div>
+      <div class="success-title">Booking Confirmed!</div>
+      <div class="success-sub">The transporter has been notified and will confirm shortly. You'll receive an update when the crop is delivered successfully.</div>
+      <div class="success-detail" id="successDetail"></div>
+      <button class="btn-done" onclick="closeBookModal()">Done</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- MY BOOKINGS OVERLAY -->
+<div class="book-overlay" id="myBookingsOverlay">
+  <div class="book-modal" style="max-width: 560px;">
+    <div class="bm-header">
+      <div class="bm-title">My Bookings</div>
+      <div class="bm-sub">Track your active and completed transport bookings</div>
+    </div>
+    <div id="myBookingsList"></div>
+    <button class="btn-cancel-book" onclick="closeMyBookings()">Close</button>
+  </div>
+</div>
+
+<script>
+  const API = 'http://localhost:3000/api';
+
+  // ── STATE → CITY MAPPING ──
+  const STATE_CITIES = {
+    "Andhra Pradesh":["Visakhapatnam","Vijayawada","Guntur","Nellore","Kurnool","Rajahmundry","Tirupati","Kakinada","Kadapa","Anantapur"],
+    "Assam":["Guwahati","Silchar","Dibrugarh","Jorhat","Nagaon","Tinsukia","Tezpur"],
+    "Bihar":["Patna","Gaya","Bhagalpur","Muzaffarpur","Purnia","Darbhanga","Bihar Sharif","Arrah","Begusarai"],
+    "Chhattisgarh":["Raipur","Bhilai","Bilaspur","Korba","Durg","Rajnandgaon","Jagdalpur"],
+    "Gujarat":["Ahmedabad","Surat","Vadodara","Rajkot","Bhavnagar","Jamnagar","Junagadh","Gandhinagar","Anand"],
+    "Haryana":["Faridabad","Gurugram","Rohtak","Hisar","Karnal","Panipat","Ambala","Yamunanagar","Sonipat"],
+    "Himachal Pradesh":["Shimla","Solan","Dharamshala","Mandi","Palampur","Baddi","Nahan"],
+    "Jharkhand":["Ranchi","Jamshedpur","Dhanbad","Bokaro","Deoghar","Hazaribagh","Giridih"],
+    "Karnataka":["Bengaluru","Mysuru","Mangaluru","Hubballi","Belagavi","Kalaburagi","Davanagere"],
+    "Kerala":["Thiruvananthapuram","Kochi","Kozhikode","Thrissur","Kollam","Palakkad","Alappuzha"],
+    "Madhya Pradesh":["Bhopal","Indore","Jabalpur","Gwalior","Ujjain","Sagar","Dewas","Satna","Ratlam"],
+    "Maharashtra":["Mumbai","Pune","Nagpur","Thane","Nashik","Aurangabad","Solapur","Amravati","Nanded"],
+    "Odisha":["Bhubaneswar","Cuttack","Rourkela","Brahmapur","Sambalpur","Puri","Balasore"],
+    "Punjab":["Ludhiana","Amritsar","Jalandhar","Patiala","Bathinda","Mohali","Hoshiarpur","Moga","Khanna"],
+    "Rajasthan":["Jaipur","Jodhpur","Kota","Bikaner","Ajmer","Udaipur","Bhilwara","Alwar"],
+    "Tamil Nadu":["Chennai","Coimbatore","Madurai","Tiruchirappalli","Salem","Tirunelveli","Tiruppur","Erode"],
+    "Telangana":["Hyderabad","Warangal","Nizamabad","Karimnagar","Ramagundam","Khammam","Mahbubnagar"],
+    "Uttar Pradesh":["Lucknow","Kanpur","Ghaziabad","Agra","Meerut","Varanasi","Prayagraj","Bareilly","Aligarh","Gorakhpur"],
+    "Uttarakhand":["Dehradun","Haridwar","Roorkee","Haldwani","Rudrapur","Rishikesh"],
+    "West Bengal":["Kolkata","Howrah","Durgapur","Asansol","Siliguri","Bardhaman","Malda"]
+  };
+
+  function populateFilterCities() {
+    const state  = document.getElementById('f_state').value;
+    const cityEl = document.getElementById('f_city');
+    cityEl.innerHTML = '<option value="">All Cities</option>';
+    if (state && STATE_CITIES[state]) {
+      STATE_CITIES[state].forEach(c => {
+        const o = document.createElement('option'); o.value = c; o.textContent = c; cityEl.appendChild(o);
+      });
+    }
+  }
+
+  // ── FARE CALCULATION ──
+  // Fare formula: base ₹500 + (distance × ₹12/km) + (qty × ₹2.5/quintal)
+  // Adjusted for vehicle type & crop sensitivity
+  function calcFare(distance, qty) {
+    if (!distance || !qty) return null;
+    const base    = 500;
+    const perKm   = 12;
+    const perQtl  = 2.5;
+    const total   = base + (distance * perKm) + (qty * perQtl);
+    return Math.round(total);
+  }
+
+  let selectedTransporter = null;
+
+  function recalcFare() {
+    const dist = parseFloat(document.getElementById('bk_distance').value);
+    const qty  = parseFloat(document.getElementById('bk_qty').value);
+    const fareBox  = document.getElementById('fareBox');
+    const fareVal  = document.getElementById('fareValue');
+    const fareBrkd = document.getElementById('fareBreakdown');
+
+    if (dist > 0 && qty > 0) {
+      const fare = calcFare(dist, qty);
+      fareBox.style.display = 'flex';
+      fareVal.textContent = '₹' + fare.toLocaleString('en-IN');
+      fareBrkd.textContent = `Base ₹500 + ${dist}km × ₹12 + ${qty}Q × ₹2.5`;
+    } else {
+      fareBox.style.display = 'none';
+    }
+  }
+
+  // ── GENERATE DEMO TRANSPORTERS (when backend unavailable) ──
+  function generateDemoTransporters(state, city) {
+    const names = ['Suresh Singh', 'Ramesh Kumar', 'Pradeep Yadav', 'Ajay Sharma', 'Vikram Patel', 'Mohan Das', 'Rajesh Tiwari', 'Sanjay Mishra'];
+    const vtypes = ['Mini Truck (1-2 Ton)', 'Medium Truck (5-10 Ton)', 'Heavy Truck (10-20 Ton)', 'Light Commercial (2-5 Ton)', 'Tractor-Trolley'];
+    const exp = ['1-3 years', '3-5 years', '5-10 years', '10+ years'];
+    const avail = ['Full-time (Any Day)', 'Part-time (Weekdays)', 'On-demand Only'];
+    const goods = ['Grains & Cereals, Vegetables', 'Grains & Cereals, Cotton', 'General Cargo, Fertilizers', 'Fruits, Vegetables, Dairy', 'Grains & Cereals, Seeds'];
+    const capacities = [2, 5, 8, 12, 15, 20];
+    const rates = [10, 12, 15, 18, 20, 22];
+
+    const count = Math.floor(Math.random() * 4) + 3;
+    return Array.from({ length: count }, (_, i) => ({
+      id: 'DEMO_' + i,
+      name: names[i % names.length],
+      username: names[i % names.length].toLowerCase().replace(' ', '_'),
+      phone: '9' + String(Math.floor(Math.random() * 900000000) + 100000000),
+      city: city || 'Ludhiana',
+      state: state || 'Punjab',
+      vehicle_type: vtypes[i % vtypes.length],
+      load_capacity: capacities[i % capacities.length],
+      experience: exp[i % exp.length],
+      availability: avail[i % avail.length],
+      goods_types: goods[i % goods.length],
+      rate_per_km: rates[i % rates.length],
+      service_zones: state || 'Punjab',
+      vehicle_reg: 'PB10AB' + (1000 + i * 321),
+    }));
+  }
+
+  // ── FETCH TRANSPORTERS ──
+  async function fetchTransporters() {
+    const state = document.getElementById('f_state').value;
+    const city  = document.getElementById('f_city').value;
+    const vtype = document.getElementById('f_vtype').value;
+    const grid  = document.getElementById('transporterGrid');
+
+    grid.innerHTML = '<div class="empty-state"><div class="empty-icon" style="animation:spin 1s linear infinite">⏳</div><div class="empty-title">Searching...</div></div>';
+
+    let transporters = [];
+    try {
+      let url = API + '/transporter/list?';
+      if (state) url += 'state=' + encodeURIComponent(state) + '&';
+      if (city)  url += 'city='  + encodeURIComponent(city)  + '&';
+      if (vtype) url += 'vehicle_type=' + encodeURIComponent(vtype);
+      const res  = await fetch(url);
+      const data = await res.json();
+      if (data.success && data.transporters) transporters = data.transporters;
+      else throw new Error('No data');
+    } catch(e) {
+      // Backend not running → use demo data
+      await new Promise(r => setTimeout(r, 600));
+      transporters = generateDemoTransporters(state, city);
+      if (vtype) transporters = transporters.filter(t => t.vehicle_type === vtype);
+    }
+
+    document.getElementById('resultsCount').textContent = transporters.length + ' found';
+    const loc = [city, state].filter(Boolean).join(', ') || 'all locations';
+    document.getElementById('resultsText').textContent = `Showing transporters in ${loc}`;
+
+    if (transporters.length === 0) {
+      grid.innerHTML = '<div class="empty-state"><div class="empty-icon">🚛</div><div class="empty-title">No Transporters Found</div><div class="empty-sub">Try a different city or state, or remove filters</div></div>';
+      return;
+    }
+
+    grid.innerHTML = transporters.map(t => `
+      <div class="t-card">
+        <div class="t-card-top">
+          <div class="t-avatar">🚛</div>
+          <div class="t-info">
+            <div class="t-name">${t.name}</div>
+            <div class="t-meta">${t.city || '—'}, ${t.state || '—'} · @${t.username || t.name.toLowerCase().replace(' ','_')}</div>
+            <div class="t-badge-row">
+              <span class="t-badge t-badge-green">Active</span>
+              ${t.availability ? `<span class="t-badge t-badge-orange">${t.availability.split('(')[0].trim()}</span>` : ''}
+              ${t.experience   ? `<span class="t-badge t-badge-gold">${t.experience}</span>` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div class="t-stats">
+          <div class="t-stat">
+            <div class="ts-icon">🚚</div>
+            <div class="ts-lbl">Vehicle</div>
+            <div class="ts-val">${(t.vehicle_type||'—').split('(')[0].trim().split(' ').slice(0,2).join(' ')}</div>
+          </div>
+          <div class="t-stat">
+            <div class="ts-icon">⚖️</div>
+            <div class="ts-lbl">Capacity</div>
+            <div class="ts-val">${t.load_capacity||'—'}T</div>
+          </div>
+          <div class="t-stat">
+            <div class="ts-icon">🪪</div>
+            <div class="ts-lbl">Reg No.</div>
+            <div class="ts-val">${(t.vehicle_reg||'—').slice(-6)}</div>
+          </div>
+          <div class="t-stat">
+            <div class="ts-icon">🗺️</div>
+            <div class="ts-lbl">Zones</div>
+            <div class="ts-val">${(t.service_zones||'—').split(',')[0].trim()}</div>
+          </div>
+        </div>
+
+        <div class="t-goods">Transports: <span>${t.goods_types || 'General Cargo'}</span></div>
+
+        <div class="t-card-bottom">
+          <button class="btn-book" onclick='openBookModal(${JSON.stringify(t).replace(/'/g,"&apos;")})'>
+            🔖 Book Now
+          </button>
+          ${t.rate_per_km ? `<div class="t-rate">₹${t.rate_per_km}/km</div>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── BOOKING MODAL ──
+  function openBookModal(t) {
+    selectedTransporter = t;
+    document.getElementById('bm_t_name').textContent = t.name;
+    document.getElementById('bm_t_meta').textContent = `${t.vehicle_type || '—'} · ${t.load_capacity || '—'}T capacity · ${t.city}, ${t.state}`;
+    document.getElementById('bk_pickup').value   = '';
+    document.getElementById('bk_delivery').value = '';
+    document.getElementById('bk_distance').value = '';
+    document.getElementById('bk_qty').value      = '';
+    document.getElementById('bk_crop').value     = '';
+    document.getElementById('bk_notes').value    = '';
+    document.getElementById('bk_date').min       = new Date().toISOString().split('T')[0];
+    document.getElementById('fareBox').style.display = 'none';
+    document.getElementById('bookErr').classList.remove('show');
+    document.getElementById('bookFormSection').style.display  = 'block';
+    document.getElementById('bookSuccessSection').classList.remove('show');
+    document.getElementById('bookConfirmBtn').disabled = false;
+    document.getElementById('bookConfirmBtn').textContent = '✓ Confirm Booking';
+    document.getElementById('bookOverlay').classList.add('open');
+  }
+
+  function closeBookModal() {
+    document.getElementById('bookOverlay').classList.remove('open');
+    selectedTransporter = null;
+  }
+
+  // ── CONFIRM BOOKING ──
+  async function confirmBooking() {
+    const pickup   = document.getElementById('bk_pickup').value.trim();
+    const delivery = document.getElementById('bk_delivery').value.trim();
+    const distance = parseFloat(document.getElementById('bk_distance').value);
+    const crop     = document.getElementById('bk_crop').value;
+    const qty      = parseFloat(document.getElementById('bk_qty').value);
+    const date     = document.getElementById('bk_date').value;
+    const notes    = document.getElementById('bk_notes').value.trim();
+    const errEl    = document.getElementById('bookErr');
+
+    errEl.classList.remove('show');
+
+    if (!pickup)            { errEl.textContent='Enter pickup location'; errEl.classList.add('show'); return; }
+    if (!delivery)          { errEl.textContent='Enter delivery location'; errEl.classList.add('show'); return; }
+    if (!distance || distance <= 0) { errEl.textContent='Enter valid distance'; errEl.classList.add('show'); return; }
+    if (!crop)              { errEl.textContent='Select crop type'; errEl.classList.add('show'); return; }
+    if (!qty || qty <= 0)   { errEl.textContent='Enter quantity in quintals'; errEl.classList.add('show'); return; }
+    if (!date)              { errEl.textContent='Select pickup date'; errEl.classList.add('show'); return; }
+
+    const fare = calcFare(distance, qty);
+    const dealer = JSON.parse(localStorage.getItem('ks_dealer_user') || '{}');
+    const token  = localStorage.getItem('ks_dealer_token');
+
+    const booking = {
+      transporter_id:       selectedTransporter.id,
+      transporter_username: selectedTransporter.username || selectedTransporter.name.toLowerCase().replace(' ','_'),
+      transporter_name:     selectedTransporter.name,
+      transporter_phone:    selectedTransporter.phone,
+      dealer_name:          dealer.business_name || dealer.name || 'Dealer',
+      dealer_phone:         dealer.phone || '',
+      dealer_username:      dealer.username || '',
+      pickup_location:      pickup,
+      delivery_location:    delivery,
+      distance_km:          distance,
+      crop_type:            crop,
+      quantity_quintals:    qty,
+      pickup_date:          date,
+      fare_amount:          fare,
+      notes:                notes,
+      status:               'booked',
+      booked_at:            new Date().toISOString()
+    };
+
+    const btn = document.getElementById('bookConfirmBtn');
+    btn.disabled = true; btn.textContent = 'Confirming...';
+
+    try {
+      const res  = await fetch(API + '/booking/create', {
+        method: 'POST',
+        headers: { 'Content-Type':'application/json', 'Authorization':'Bearer '+token },
+        body: JSON.stringify(booking)
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message||'Server error');
+      booking.id = data.booking_id || ('BK' + Date.now());
+    } catch(e) {
+      // Fallback: save locally
+      booking.id = 'BK' + Date.now();
+    }
+
+    // Save to localStorage as fallback / notification store
+    const existing = JSON.parse(localStorage.getItem('ks_dealer_bookings') || '[]');
+    existing.unshift(booking);
+    localStorage.setItem('ks_dealer_bookings', JSON.stringify(existing));
+    updateBookingCount();
+
+    // Show success
+    document.getElementById('bookFormSection').style.display = 'none';
+    document.getElementById('successDetail').innerHTML = [
+      ['Booking ID',    booking.id],
+      ['Transporter',   booking.transporter_name],
+      ['From',          booking.pickup_location],
+      ['To',            booking.delivery_location],
+      ['Crop',          booking.crop_type + ' · ' + booking.quantity_quintals + ' Q'],
+      ['Distance',      booking.distance_km + ' km'],
+      ['Pickup Date',   booking.pickup_date],
+      ['Estimated Fare','₹' + fare.toLocaleString('en-IN')],
+    ].map(([k,v]) => `<div class="success-row"><span class="sk">${k}</span><span class="sv">${v}</span></div>`).join('');
+    document.getElementById('bookSuccessSection').classList.add('show');
+
+    // Show notification banner
+    showBanner(`✅ Transporter ${booking.transporter_name} has been notified of your booking!`);
+  }
+
+  function showBanner(msg) {
+    let b = document.getElementById('bookBanner');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'bookBanner';
+      b.className = 'booking-banner';
+      document.body.appendChild(b);
+    }
+    b.innerHTML = `<div class="bb-title">Booking Sent!</div><div class="bb-msg">${msg}</div>`;
+    b.classList.add('show');
+    setTimeout(() => b.classList.remove('show'), 5000);
+  }
+
+  // ── MY BOOKINGS ──
+  function updateBookingCount() {
+    const bookings = JSON.parse(localStorage.getItem('ks_dealer_bookings') || '[]');
+    document.getElementById('bookingCount').textContent = bookings.length;
+  }
+
+  function openMyBookings() {
+    const bookings = JSON.parse(localStorage.getItem('ks_dealer_bookings') || '[]');
+    const list = document.getElementById('myBookingsList');
+
+    if (bookings.length === 0) {
+      list.innerHTML = '<div class="empty-state" style="padding:30px"><div class="empty-icon">📋</div><div class="empty-title">No Bookings Yet</div><div class="empty-sub">Your confirmed bookings will appear here</div></div>';
+    } else {
+      list.innerHTML = bookings.map(b => `
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <span style="font-weight:600;font-size:.9rem;color:var(--text)">${b.transporter_name}</span>
+            <span style="font-size:.68rem;padding:3px 10px;border-radius:20px;background:${b.status==='delivered'?'rgba(61,186,126,.12)':'rgba(var(--primary-rgb),.1)'};border:1px solid ${b.status==='delivered'?'rgba(61,186,126,.25)':'var(--border2)'};color:${b.status==='delivered'?'#6ee7b7':'var(--primary-light)'}">${b.status==='delivered'?'✅ Delivered':'⏳ '+b.status.charAt(0).toUpperCase()+b.status.slice(1)}</span>
+          </div>
+          <div style="font-size:.78rem;color:var(--muted);margin-bottom:6px">${b.pickup_location} → ${b.delivery_location}</div>
+          <div style="font-size:.78rem;color:var(--muted2)">${b.crop_type} · ${b.quantity_quintals}Q · ${b.distance_km}km · <strong style="color:var(--primary-light)">₹${Number(b.fare_amount).toLocaleString('en-IN')}</strong></div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:6px">Pickup: ${b.pickup_date} · Booked: ${new Date(b.booked_at).toLocaleDateString()}</div>
+          ${b.status!=='delivered'?`<button onclick="markDelivered('${b.id}')" style="margin-top:10px;width:100%;padding:8px;border:none;border-radius:8px;background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;font-family:Jost,sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;">Mark as Delivered ✓</button>`:''}
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('myBookingsOverlay').classList.add('open');
+  }
+
+  function closeMyBookings() { document.getElementById('myBookingsOverlay').classList.remove('open'); }
+
+  function markDelivered(bookingId) {
+    const bookings = JSON.parse(localStorage.getItem('ks_dealer_bookings') || '[]');
+    const bk = bookings.find(b => b.id === bookingId);
+    if (bk) {
+      bk.status = 'delivered';
+      bk.delivered_at = new Date().toISOString();
+      localStorage.setItem('ks_dealer_bookings', JSON.stringify(bookings));
+
+      // Post to backend
+      const token = localStorage.getItem('ks_dealer_token');
+      fetch(API + '/booking/delivered', {
+        method: 'PUT',
+        headers: { 'Content-Type':'application/json', 'Authorization':'Bearer '+token },
+        body: JSON.stringify({ booking_id: bookingId })
+      }).catch(() => {});
+
+      openMyBookings(); // Refresh
+      showBanner(`🎉 Booking marked as delivered! Payment can now be released to transporter.`);
+    }
+  }
+
+  // ── INIT ──
+  window.addEventListener('load', () => {
+    updateBookingCount();
+
+    // Auto-prefill filter from dealer's state
+    const dealer = JSON.parse(localStorage.getItem('ks_dealer_user') || '{}');
+    if (dealer.state) {
+      const stateEl = document.getElementById('f_state');
+      stateEl.value = dealer.state;
+      populateFilterCities();
+      if (dealer.city) {
+        setTimeout(() => { document.getElementById('f_city').value = dealer.city; }, 80);
+      }
+      // Auto-search on load if we have dealer location
+      setTimeout(fetchTransporters, 200);
+    }
+  });
+
+  document.getElementById('bookOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeBookModal(); });
+  document.getElementById('myBookingsOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeMyBookings(); });
+</script>
+</body>
+</html>

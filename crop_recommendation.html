@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Crop Recommendation – Kisan Setu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --soil: #3b2a1a; --wheat: #e8c87a; --leaf: #4a7c59;
+      --leaf-light: #6aaa7d; --sky: #e8f4ea; --cream: #fdf8f0;
+      --muted: #8a7a6a; --danger: #c0392b; --white: #fff;
+      --radius: 12px; --shadow: 0 8px 40px rgba(59,42,26,0.13);
+      --amber: #b45309; --amber-light: #f59e0b;
+    }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(106,170,125,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 90%, rgba(232,200,122,0.22) 0%, transparent 60%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(253,248,240,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(59,42,26,0.08);
+      padding: 12px 24px; display: flex; align-items: center; gap: 14px;
+    }
+    .topbar-icon { width: 38px; height: 38px; background: var(--leaf); border-radius: 10px; display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
+    .topbar-title { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--soil); }
+    .topbar-sub { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .topbar-back { margin-left: auto; padding: 7px 16px; border: 1.5px solid var(--leaf); border-radius: 8px; background: transparent; color: var(--leaf); font-family: 'DM Sans', sans-serif; font-size: .82rem; font-weight: 500; cursor: pointer; transition: all .2s; }
+    .topbar-back:hover { background: rgba(74,124,89,0.1); }
+
+    /* ── THEME TOGGLE ── */
+    .theme-toggle { position: fixed; top: 16px; right: 16px; z-index: 1000; display: flex; align-items: center; gap: 4px; background: var(--white); border: 1.5px solid rgba(59,42,26,0.15); border-radius: 30px; padding: 4px; box-shadow: 0 4px 20px rgba(59,42,26,0.12); }
+    .theme-btn { width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer; display: grid; place-items: center; font-size: .82rem; transition: all .2s; position: relative; }
+    .theme-btn-green { background: #4a7c59; color: #fff; }
+    .theme-btn-black { background: #0d0f14; color: #fff; border: 2px solid rgba(255,255,255,0.15); }
+    .theme-btn.active::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--leaf); }
+    .theme-btn:hover { transform: scale(1.1); }
+
+    /* ── MAIN LAYOUT ── */
+    .main { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding: 32px 20px 60px; }
+
+    /* ── HERO ── */
+    .hero { background: linear-gradient(135deg, var(--leaf) 0%, var(--leaf-light) 100%); border-radius: 20px; padding: 32px 36px; color: #fff; margin-bottom: 28px; position: relative; overflow: hidden; }
+    .hero::before { content: '🌱'; position: absolute; right: 30px; top: 50%; transform: translateY(-50%); font-size: 5rem; opacity: .18; }
+    .hero h1 { font-family: 'Playfair Display', serif; font-size: 1.9rem; margin-bottom: 6px; }
+    .hero p { font-size: .9rem; opacity: .85; max-width: 460px; line-height: 1.55; }
+    .hero-badge { display: inline-block; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3); border-radius: 20px; padding: 3px 12px; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 10px; }
+
+    /* ── CARD ── */
+    .card { background: var(--white); border-radius: 20px; padding: 28px 30px; box-shadow: var(--shadow); border: 1px solid rgba(59,42,26,0.07); }
+
+    /* ── FILTERS ── */
+    .section-label { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--leaf); margin-bottom: 12px; }
+    .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .fld { display: flex; flex-direction: column; gap: 6px; }
+    .fld label { font-size: .78rem; font-weight: 500; color: var(--soil); }
+    .fld select, .fld input {
+      padding: 10px 13px; border: 1.5px solid rgba(59,42,26,0.15);
+      border-radius: 10px; background: var(--cream);
+      font-family: 'DM Sans', sans-serif; font-size: .88rem; color: var(--soil);
+      outline: none; appearance: none; transition: border-color .2s;
+    }
+    .fld select:focus, .fld input:focus { border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(74,124,89,0.12); background: #fff; }
+    .fld input::placeholder { color: var(--muted); }
+
+    /* ── PARAM SLIDERS ── */
+    .params-section { background: var(--sky); border-radius: 14px; padding: 20px 22px; margin-bottom: 22px; }
+    .params-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px; }
+    .param-item label { font-size: .75rem; font-weight: 500; color: var(--soil); display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .param-item label span { color: var(--leaf); font-weight: 700; }
+    .param-item input[type=range] { width: 100%; height: 5px; accent-color: var(--leaf); cursor: pointer; }
+    .param-hint { font-size: .68rem; color: var(--muted); margin-top: 3px; }
+
+    /* ── CTA BUTTON ── */
+    .btn-recommend {
+      width: 100%; padding: 14px; border: none; border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--leaf) 0%, var(--leaf-light) 100%);
+      color: #fff; font-family: 'DM Sans', sans-serif; font-size: 1rem;
+      font-weight: 600; cursor: pointer; transition: all .2s;
+      box-shadow: 0 4px 16px rgba(74,124,89,0.3); margin-bottom: 28px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-recommend:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(74,124,89,0.4); }
+    .btn-recommend:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    /* ── LOADING ── */
+    .loading { display: none; text-align: center; padding: 40px; color: var(--muted); }
+    .loading.show { display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .spinner { width: 24px; height: 24px; border: 3px solid rgba(74,124,89,0.2); border-top-color: var(--leaf); border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── RESULTS ── */
+    .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .results-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--soil); }
+    .results-badge { background: rgba(74,124,89,0.1); border: 1px solid rgba(74,124,89,0.2); border-radius: 20px; padding: 4px 14px; font-size: .74rem; color: var(--leaf); font-weight: 600; }
+
+    .crop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+
+    .crop-card {
+      background: var(--white); border: 1px solid rgba(59,42,26,0.08);
+      border-radius: 16px; padding: 18px 20px;
+      border-top: 4px solid var(--leaf);
+      transition: all .25s; cursor: pointer; position: relative; overflow: hidden;
+    }
+    .crop-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(59,42,26,0.12); }
+    .crop-card.rank-1 { border-top-color: #e8b234; }
+    .crop-card.rank-2 { border-top-color: #c0c0c0; }
+    .crop-card.rank-3 { border-top-color: #cd7f32; }
+
+    .crop-rank { position: absolute; top: 12px; right: 14px; font-size: .7rem; font-weight: 700; color: var(--muted); background: var(--sky); padding: 2px 8px; border-radius: 20px; }
+    .crop-card.rank-1 .crop-rank { background: #fef9ec; color: #b45309; }
+    .crop-card.rank-2 .crop-rank { background: #f4f4f4; color: #555; }
+    .crop-card.rank-3 .crop-rank { background: #fdf0e0; color: #a0610a; }
+
+    .crop-emoji { font-size: 2rem; margin-bottom: 8px; }
+    .crop-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: var(--soil); margin-bottom: 10px; }
+
+    .crop-score-bar { height: 4px; background: rgba(74,124,89,0.12); border-radius: 4px; margin-bottom: 12px; overflow: hidden; }
+    .crop-score-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--leaf), var(--leaf-light)); transition: width .5s; }
+
+    .crop-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .stat { background: var(--sky); border-radius: 8px; padding: 7px 10px; }
+    .stat-label { font-size: .65rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+    .stat-value { font-size: .88rem; font-weight: 600; color: var(--soil); }
+
+    .crop-seasons { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; }
+    .season-chip { font-size: .65rem; padding: 2px 8px; border-radius: 20px; background: rgba(74,124,89,0.1); color: var(--leaf); font-weight: 600; border: 1px solid rgba(74,124,89,0.2); }
+
+    /* ── COMPARISON TABLE ── */
+    .compare-section { margin-top: 28px; }
+    .compare-toggle { background: none; border: 1.5px solid rgba(59,42,26,0.15); border-radius: 8px; padding: 8px 16px; font-family: 'DM Sans', sans-serif; font-size: .82rem; color: var(--muted); cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all .2s; }
+    .compare-toggle:hover { border-color: var(--leaf); color: var(--leaf); }
+    .compare-table-wrap { margin-top: 14px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+    th { background: var(--leaf); color: #fff; padding: 10px 14px; text-align: left; font-weight: 500; font-size: .76rem; letter-spacing: .04em; }
+    td { padding: 9px 14px; border-bottom: 1px solid rgba(59,42,26,0.07); color: var(--soil); }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: rgba(74,124,89,0.03); }
+    tr:hover td { background: var(--sky); }
+
+    /* ── EMPTY / ERROR ── */
+    .empty { text-align: center; padding: 48px 20px; color: var(--muted); }
+    .empty .ei { font-size: 3.5rem; opacity: .35; margin-bottom: 14px; }
+    .empty p { font-size: .9rem; line-height: 1.6; }
+
+    /* ── CROP EMOJI MAP ── */
+
+    /* ── BLACK THEME ── */
+    html.theme-black body { background: #0d0f14; }
+    html.theme-black body::before { background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(74,124,89,0.1) 0%, transparent 60%), radial-gradient(ellipse 60% 50% at 80% 90%, rgba(232,200,122,0.08) 0%, transparent 60%); }
+    html.theme-black .topbar { background: rgba(15,17,22,0.92); border-bottom-color: rgba(255,255,255,0.08); }
+    html.theme-black .card { background: #151820; border-color: rgba(255,255,255,0.08); }
+    html.theme-black .fld select, html.theme-black .fld input { background: #1c2030; border-color: rgba(255,255,255,0.12); color: #f0f2f7; }
+    html.theme-black .fld select:focus, html.theme-black .fld input:focus { background: #1e2236; }
+    html.theme-black .fld label { color: #d0d6e0; }
+    html.theme-black .params-section { background: #1a1e28; }
+    html.theme-black .param-item label { color: #d0d6e0; }
+    html.theme-black .crop-card { background: #1c2030; border-color: rgba(255,255,255,0.07); }
+    html.theme-black .crop-name { color: #f0f2f7; }
+    html.theme-black .stat { background: #151820; }
+    html.theme-black .stat-value { color: #f0f2f7; }
+    html.theme-black .results-title { color: #f0f2f7; }
+    html.theme-black .theme-toggle { background: #151820; border-color: rgba(255,255,255,0.1); }
+    html.theme-black .theme-btn.active::after { border-color: #6aaa7d; }
+    html.theme-black th { background: #2e3d30; }
+    html.theme-black td { color: #d0d6e0; border-bottom-color: rgba(255,255,255,0.06); }
+    html.theme-black tr:nth-child(even) td { background: rgba(74,124,89,0.05); }
+    html.theme-black tr:hover td { background: rgba(74,124,89,0.1); }
+    html.theme-black .topbar-title { color: #f0f2f7; }
+    html.theme-black .fld select option { background: #1c2030; }
+    html.theme-black .compare-toggle { border-color: rgba(255,255,255,0.12); color: #8a9aaa; }
+    html.theme-black .compare-toggle:hover { border-color: var(--leaf-light); color: var(--leaf-light); }
+    html.theme-black .section-label { color: #6aaa7d; }
+
+    @media(max-width:600px) {
+      .main { padding: 20px 12px 48px; }
+      .hero { padding: 22px 20px; }
+      .hero h1 { font-size: 1.45rem; }
+      .card { padding: 20px 16px; }
+      .filter-grid { grid-template-columns: 1fr; }
+      .crop-grid { grid-template-columns: 1fr; }
+      .params-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="theme-toggle">
+  <button class="theme-btn theme-btn-green active" id="btn-green" onclick="setTheme('green')" title="Green Theme">🌿</button>
+  <button class="theme-btn theme-btn-black"        id="btn-black" onclick="setTheme('black')" title="Black Theme">🌑</button>
+</div>
+
+<div class="topbar">
+  <div class="topbar-icon">🌾</div>
+  <div>
+    <div class="topbar-title">Kisan Setu</div>
+    <div class="topbar-sub">Crop Recommendation</div>
+  </div>
+  <button class="topbar-back" onclick="window.close()">← Back to Dashboard</button>
+</div>
+
+<div class="main">
+  <div class="hero">
+    <div class="hero-badge">AI-Powered · Dataset Driven</div>
+    <h1>Crop Recommendation</h1>
+    <p>Select your state, season, and growing conditions to get data-backed crop recommendations ranked by historical yield performance from 50,000+ records.</p>
+  </div>
+
+  <!-- FILTER CARD -->
+  <div class="card" style="margin-bottom: 20px;">
+    <div class="section-label">Step 1 — Select Your Location & Season</div>
+    <div class="filter-grid">
+      <div class="fld">
+        <label>State</label>
+        <select id="sel_state" onchange="onStateChange()">
+          <option value="">— Select your state —</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label>Season</label>
+        <select id="sel_season">
+          <option value="">— All Seasons —</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label>Current / Existing Crop (optional)</label>
+        <select id="sel_current_crop">
+          <option value="">— None / First time —</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- GROWING CONDITIONS -->
+    <div class="section-label" style="margin-top: 4px;">Step 2 — Fine-Tune Growing Conditions</div>
+    <div class="params-section">
+      <div class="params-grid">
+        <div class="param-item">
+          <label>Soil pH <span id="ph_val">7.0</span></label>
+          <input type="range" id="sl_ph" min="4" max="10" step="0.1" value="7" oninput="document.getElementById('ph_val').textContent=this.value"/>
+          <div class="param-hint">4 = Very Acidic · 7 = Neutral · 10 = Alkaline</div>
+        </div>
+        <div class="param-item">
+          <label>Temperature (°C) <span id="temp_val">28</span></label>
+          <input type="range" id="sl_temp" min="10" max="45" step="0.5" value="28" oninput="document.getElementById('temp_val').textContent=this.value"/>
+          <div class="param-hint">Average growing temperature</div>
+        </div>
+        <div class="param-item">
+          <label>Annual Rainfall (mm) <span id="rain_val">1000</span></label>
+          <input type="range" id="sl_rain" min="200" max="4000" step="50" value="1000" oninput="document.getElementById('rain_val').textContent=this.value"/>
+          <div class="param-hint">Total annual precipitation</div>
+        </div>
+        <div class="param-item">
+          <label>Nitrogen (kg/ha) <span id="n_val">20</span></label>
+          <input type="range" id="sl_n" min="0" max="60" step="1" value="20" oninput="document.getElementById('n_val').textContent=this.value"/>
+          <div class="param-hint">Soil nitrogen content</div>
+        </div>
+        <div class="param-item">
+          <label>Phosphorus (kg/ha) <span id="p_val">20</span></label>
+          <input type="range" id="sl_p" min="0" max="60" step="1" value="20" oninput="document.getElementById('p_val').textContent=this.value"/>
+          <div class="param-hint">Soil phosphorus content</div>
+        </div>
+        <div class="param-item">
+          <label>Potassium (kg/ha) <span id="k_val">5</span></label>
+          <input type="range" id="sl_k" min="0" max="40" step="1" value="5" oninput="document.getElementById('k_val').textContent=this.value"/>
+          <div class="param-hint">Soil potassium content</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-recommend" id="btnRec" onclick="runRecommendation()">
+      🌱 &nbsp;Get Crop Recommendations
+    </button>
+
+    <!-- LOADING -->
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <span>Analysing dataset for best crops…</span>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="results"></div>
+  </div>
+</div>
+
+<!-- Load dataset -->
+<script src="crop_data.js"></script>
+
+<script>
+  // THEME
+  function setTheme(t) {
+    document.documentElement.classList.toggle('theme-black', t === 'black');
+    document.getElementById('btn-green').classList.toggle('active', t === 'green');
+    document.getElementById('btn-black').classList.toggle('active', t === 'black');
+    localStorage.setItem('ks_farmer_theme', t);
+  }
+  (function(){ setTheme(localStorage.getItem('ks_farmer_theme') || 'green'); })();
+
+  // EMOJI MAP 
+  const CROP_EMOJI = {
+    'Rice': '🌾', 'Wheat': '🌾', 'Maize': '🌽', 'Sugarcane': '🎋',
+    'Cotton(lint)': '☁️', 'Groundnut': '🥜', 'Potato': '🥔',
+    'Onion': '🧅', 'Banana': '🍌', 'Coconut ': '🥥',
+    'Arhar/Tur': '🫘', 'Gram': '🫘', 'Soyabean': '🌿',
+    'Rapeseed &Mustard': '🌼', 'Sunflower': '🌻', 'Jute': '🌿',
+    'Bajra': '🌾', 'Jowar': '🌾', 'Ragi': '🌾', 'Barley': '🌾',
+    'Garlic': '🧄', 'Ginger': '🌿', 'Turmeric': '🌿',
+    'Cardamom': '🌿', 'Black pepper': '🌿', 'Coriander': '🌿',
+    'Dry chillies': '🌶️', 'Tobacco': '🌿', 'Castor seed': '🌿',
+    'Linseed': '🌼', 'Sesamum': '🌿', 'Tapioca': '🌿',
+    'Sweet potato': '🍠', 'Cowpea(Lobia)': '🫘', 'Moth': '🫘',
+    'Urad': '🫘', 'Masoor': '🫘', 'Moong(Green Gram)': '🫘',
+    'Horse-gram': '🫘', 'Safflower': '🌼',
+  };
+  function getCropEmoji(name) { return CROP_EMOJI[name] || '🌿'; }
+
+  // ── POPULATE SELECTS ──
+  function populateSelects() {
+    if (typeof ALL_STATES === 'undefined') return;
+
+    const stateEl = document.getElementById('sel_state');
+    ALL_STATES.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s; opt.textContent = s;
+      stateEl.appendChild(opt);
+    });
+
+    const seasonEl = document.getElementById('sel_season');
+    const seasons = ['All Seasons','Rabi','Kharif','Summer','Whole Year','Autumn','Winter'];
+    seasons.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s; opt.textContent = s;
+      seasonEl.appendChild(opt);
+    });
+
+    const cropEl = document.getElementById('sel_current_crop');
+    if (typeof ALL_CROPS !== 'undefined') {
+      ALL_CROPS.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c; opt.textContent = c;
+        cropEl.appendChild(opt);
+      });
+    }
+
+    // Pre-fill from farmer profile if available
+    try {
+      const user = JSON.parse(localStorage.getItem('ks_user') || '{}');
+      if (user.state && stateEl.querySelector(`option[value="${user.state}"]`)) {
+        stateEl.value = user.state;
+      }
+    } catch(e) {}
+  }
+
+  function onStateChange() {
+    // Could pre-set rainfall/temp based on state averages if desired
+  }
+
+  // ── SCORING ──
+  function scoreCrop(cropData, userPh, userTemp, userRain, userN, userP, userK, currentCrop) {
+    // Base score from yield × count^0.3
+    let score = cropData.avg_yield * Math.pow(cropData.count, 0.3);
+
+    // Penalize if environmental conditions are far from ideal
+    const phDiff   = Math.abs(cropData.avg_n - userN) / 30;   // N
+    const tempDiff = Math.abs(cropData.avg_temp - userTemp) / 15;
+    const rainDiff = Math.abs(cropData.avg_rainfall - userRain) / 2000;
+
+    score *= (1 - Math.min(phDiff, 0.5));
+    score *= (1 - Math.min(tempDiff, 0.5));
+    score *= (1 - Math.min(rainDiff, 0.5));
+
+    // Bonus: avoid recommending same as current crop (crop rotation benefit)
+    if (currentCrop && cropData.crop === currentCrop) {
+      score *= 0.7;
+    }
+
+    return score;
+  }
+
+  // ── RUN ──
+  function runRecommendation() {
+    const state       = document.getElementById('sel_state').value;
+    const season      = document.getElementById('sel_season').value || 'All Seasons';
+    const currentCrop = document.getElementById('sel_current_crop').value;
+    const ph          = parseFloat(document.getElementById('sl_ph').value);
+    const temp        = parseFloat(document.getElementById('sl_temp').value);
+    const rain        = parseFloat(document.getElementById('sl_rain').value);
+    const nitrogen    = parseFloat(document.getElementById('sl_n').value);
+    const phosphorus  = parseFloat(document.getElementById('sl_p').value);
+    const potassium   = parseFloat(document.getElementById('sl_k').value);
+
+    const resultsEl = document.getElementById('results');
+    const loadingEl = document.getElementById('loading');
+    const btnEl     = document.getElementById('btnRec');
+
+    if (!state) {
+      resultsEl.innerHTML = '<div class="empty"><div class="ei">📍</div><p>Please select your <strong>State</strong> to get recommendations.</p></div>';
+      return;
+    }
+
+    if (typeof CROP_DATA === 'undefined') {
+      resultsEl.innerHTML = '<div class="empty"><div class="ei">⚠️</div><p><strong>crop_data.js</strong> not found. Place it in the same folder as this HTML file.</p></div>';
+      return;
+    }
+
+    resultsEl.innerHTML = '';
+    loadingEl.classList.add('show');
+    btnEl.disabled = true;
+
+    setTimeout(function() {
+      loadingEl.classList.remove('show');
+      btnEl.disabled = false;
+
+      const stateData = CROP_DATA[state];
+      if (!stateData) {
+        resultsEl.innerHTML = '<div class="empty"><div class="ei">🗺️</div><p>No data available for <strong>' + state + '</strong>. Try another state.</p></div>';
+        return;
+      }
+
+      // Collect candidates: from selected season + All Seasons
+      const candidates = {};
+      const targetSeasons = season === 'All Seasons'
+        ? Object.keys(stateData)
+        : [season, 'All Seasons'].filter(s => stateData[s]);
+
+      targetSeasons.forEach(function(s) {
+        const list = stateData[s] || [];
+        list.forEach(function(c) {
+          if (!candidates[c.crop]) candidates[c.crop] = [];
+          candidates[c.crop].push({ ...c, season: s });
+        });
+      });
+
+      // Score & rank
+      const ranked = Object.values(candidates).map(function(arr) {
+        // Pick best entry for this crop
+        const best = arr.reduce((a, b) => a.avg_yield > b.avg_yield ? a : b);
+        const seasons = [...new Set(arr.map(x => x.season).filter(s => s !== 'All Seasons'))];
+        const sc = scoreCrop(best, ph, temp, rain, nitrogen, phosphorus, potassium, currentCrop);
+        return { ...best, score: sc, seasons };
+      });
+      ranked.sort((a, b) => b.score - a.score);
+
+      const top = ranked.slice(0, 8);
+      const maxScore = top.length ? top[0].score : 1;
+
+      if (top.length === 0) {
+        resultsEl.innerHTML = '<div class="empty"><div class="ei">🌧️</div><p>No matching crops found. Try selecting <em>All Seasons</em> or adjusting your conditions.</p></div>';
+        return;
+      }
+
+      let html = '<div class="results-header">';
+      html += '<div class="results-title">🌾 Recommended Crops</div>';
+      html += '<span class="results-badge">Top ' + top.length + ' for ' + state + (season !== 'All Seasons' ? ' · ' + season : '') + '</span>';
+      html += '</div>';
+      html += '<div class="crop-grid">';
+
+      top.forEach(function(c, i) {
+        const pct = Math.round((c.score / maxScore) * 100);
+        const rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
+        const rankLabel = i === 0 ? '🥇 Best Pick' : i === 1 ? '🥈 2nd Best' : i === 2 ? '🥉 3rd Best' : '#' + (i+1);
+        const seasonChips = c.seasons.length
+          ? c.seasons.map(s => '<span class="season-chip">' + s + '</span>').join('')
+          : '';
+
+        html += '<div class="crop-card ' + rankClass + '">';
+        html += '<div class="crop-rank">' + rankLabel + '</div>';
+        html += '<div class="crop-emoji">' + getCropEmoji(c.crop) + '</div>';
+        html += '<div class="crop-name">' + escHtml(c.crop) + '</div>';
+        html += '<div class="crop-score-bar"><div class="crop-score-fill" style="width:' + pct + '%"></div></div>';
+        html += '<div class="crop-stats">';
+        html += '<div class="stat"><div class="stat-label">Avg Yield</div><div class="stat-value">' + c.avg_yield + ' t/ha</div></div>';
+        html += '<div class="stat"><div class="stat-label">Data Points</div><div class="stat-value">' + c.count + ' records</div></div>';
+        html += '<div class="stat"><div class="stat-label">Ideal Temp</div><div class="stat-value">' + c.avg_temp + ' °C</div></div>';
+        html += '<div class="stat"><div class="stat-label">Rainfall</div><div class="stat-value">' + c.avg_rainfall + ' mm</div></div>';
+        html += '<div class="stat"><div class="stat-label">N (kg/ha)</div><div class="stat-value">' + c.avg_n + '</div></div>';
+        html += '<div class="stat"><div class="stat-label">P / K</div><div class="stat-value">' + c.avg_p + ' / ' + c.avg_k + '</div></div>';
+        html += '</div>';
+        if (seasonChips) html += '<div class="crop-seasons">' + seasonChips + '</div>';
+        html += '</div>';
+      });
+
+      html += '</div>';
+
+      // Comparison table (collapsible)
+      html += '<div class="compare-section">';
+      html += '<button class="compare-toggle" onclick="toggleTable()">';
+      html += '<span>📊</span> Compare All as Table';
+      html += '</button>';
+      html += '<div class="compare-table-wrap" id="cmpTable" style="display:none">';
+      html += '<table><thead><tr>';
+      ['Rank','Crop','Avg Yield (t/ha)','Records','Ideal Temp (°C)','Rainfall (mm)','N','P','K'].forEach(function(h) {
+        html += '<th>' + h + '</th>';
+      });
+      html += '</tr></thead><tbody>';
+      top.forEach(function(c, i) {
+        html += '<tr><td>#' + (i+1) + '</td><td>' + getCropEmoji(c.crop) + ' ' + escHtml(c.crop) + '</td>';
+        html += '<td>' + c.avg_yield + '</td><td>' + c.count + '</td>';
+        html += '<td>' + c.avg_temp + '</td><td>' + c.avg_rainfall + '</td>';
+        html += '<td>' + c.avg_n + '</td><td>' + c.avg_p + '</td><td>' + c.avg_k + '</td></tr>';
+      });
+      html += '</tbody></table></div></div>';
+
+      resultsEl.innerHTML = html;
+    }, 400);
+  }
+
+  function toggleTable() {
+    const t = document.getElementById('cmpTable');
+    t.style.display = t.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  window.addEventListener('load', populateSelects);
+</script>
+</body>
+</html>

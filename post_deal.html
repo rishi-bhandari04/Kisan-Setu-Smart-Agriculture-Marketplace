@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kisan Setu – Post a Deal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --leaf:#4a7c59;--leaf-l:#6aaa7d;--leaf-d:#2e5c3e;
+      --wheat:#e8c87a;--soil:#3b2a1a;--cream:#fdf8f0;
+      --sky:#e8f4ea;--sky2:#d0ecd6;--white:#fff;
+      --muted:#7a8a78;--muted2:#5a6a58;
+      --danger:#c0392b;--warn:#d97706;--gold:#c9a84c;
+      --r:12px;--sh:0 4px 24px rgba(59,42,26,.1);--shl:0 12px 48px rgba(59,42,26,.15);
+    }
+    :root.theme-dark {
+      --leaf:#6aaa7d;--leaf-l:#8bc89e;--leaf-d:#4a7c59;
+      --wheat:#e8c87a;--soil:#eef0f5;--cream:#0b1220;
+      --sky:#1a2438;--sky2:#222f45;--white:#111827;
+      --muted:#7d8ba0;--muted2:#a8b3c4;
+      --danger:#e05c6a;--warn:#f59e0b;--gold:#c9a84c;
+      --sh:0 8px 32px rgba(0,0,0,0.4);--shl:0 16px 56px rgba(0,0,0,0.6);
+    }
+    body{
+      font-family:'DM Sans',sans-serif;
+      background:var(--cream);
+      min-height:100vh;
+      color:var(--soil);
+      transition:background .4s, color .4s;
+    }
+
+    /* THEME TOGGLE */
+    .theme-toggle {
+      position: fixed; top: 18px; right: 18px; z-index: 1000;
+      display: flex; align-items: center; gap: 0;
+      background: var(--white); border: 1px solid rgba(74,124,89,.2);
+      border-radius: 40px; padding: 4px;
+      box-shadow: var(--sh);
+      transition: background .3s, border-color .3s;
+    }
+    .theme-btn {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: none; cursor: pointer;
+      display: grid; place-items: center;
+      font-size: .82rem; transition: all .2s; position: relative;
+      background: transparent;
+    }
+    .theme-btn.active { background: var(--leaf); color: var(--white); }
+    .theme-btn:hover { transform: scale(1.1); }
+
+    /* HEADER */
+    .hdr{
+      background:var(--white);
+      border-bottom:1px solid rgba(74,124,89,.15);
+      padding:14px 24px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      position:sticky;
+      top:0;
+      z-index:100;
+      box-shadow:0 2px 12px rgba(59,42,26,.06);
+      transition:background .4s, border-color .4s;
+    }
+    .hdr-brand{display:flex;align-items:center;gap:10px;}
+    .hdr-icon{width:36px;height:36px;background:var(--leaf);border-radius:8px;display:grid;place-items:center;font-size:18px;}
+    .hdr-name{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--soil);font-weight:700;transition:color .4s;}
+    .hdr-sub{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;transition:color .4s;}
+    .hdr-user{display:flex;align-items:center;gap:10px;}
+    .hdr-uname{font-size:.85rem;color:var(--muted2);font-weight:500;transition:color .4s;}
+    .role-badge{
+      padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:600;
+      text-transform:uppercase;letter-spacing:.05em;
+      background:rgba(201,168,76,.12);color:#8a6a1e;border:1px solid rgba(201,168,76,.3);
+    }
+
+    /* LAYOUT */
+    .main{max-width:800px;margin:0 auto;padding:28px 20px 60px;}
+
+    /* SECTION HEADER */
+    .sec-hdr{
+      display:flex;align-items:flex-start;justify-content:space-between;
+      flex-wrap:wrap;gap:14px;margin-bottom:20px;
+    }
+    .sec-hdr h2{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--soil);transition:color .4s;}
+    .sec-hdr p{font-size:.85rem;color:var(--muted);margin-top:3px;transition:color .4s;}
+    .btn-back{
+      padding:8px 16px;border:1.5px solid rgba(74,124,89,.3);border-radius:8px;
+      background:transparent;color:var(--leaf);font-family:'DM Sans',sans-serif;
+      font-size:.83rem;cursor:pointer;transition:all .2s;white-space:nowrap;
+      text-decoration:none;display:inline-block;
+    }
+    .btn-back:hover{background:var(--sky);}
+
+    /* PANEL */
+    .pd-panel{
+      background:var(--white);border:1px solid rgba(74,124,89,.12);
+      border-radius:18px;padding:32px 30px;box-shadow:var(--sh);
+      transition:background .4s, border-color .4s;
+    }
+    .pd-panel-title{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--soil);margin-bottom:5px;letter-spacing:.01em;transition:color .4s;}
+    .pd-panel-sub{font-size:.84rem;color:var(--muted);margin-bottom:20px;line-height:1.6;font-weight:300;transition:color .4s;}
+
+    /* SECTION LABEL */
+    .pd-sec-lbl{
+      font-size:.68rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+      color:var(--leaf);margin:22px 0 12px;display:flex;align-items:center;gap:9px;
+    }
+    .pd-sec-lbl::before{content:'';width:14px;height:1.5px;background:var(--leaf);opacity:.5;flex-shrink:0;}
+    .pd-sec-lbl::after{content:'';flex:1;height:1px;background:linear-gradient(to right,rgba(74,124,89,.25),transparent);}
+
+    /* FORM FIELDS */
+    .pd-field{margin-bottom:14px;}
+    .pd-field label{display:block;font-size:.72rem;font-weight:600;color:var(--muted2);margin-bottom:6px;letter-spacing:.04em;text-transform:uppercase;transition:color .4s;}
+    .pd-field input,.pd-field select,.pd-field textarea{
+      width:100%;padding:11px 14px;border:1.5px solid rgba(59,42,26,.15);border-radius:var(--r);
+      background:var(--cream);font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--soil);
+      outline:none;transition:border-color .2s, box-shadow .2s, background .4s, color .4s;appearance:none;
+    }
+    .pd-field input::placeholder,.pd-field textarea::placeholder{color:var(--muted);}
+    .pd-field select option{background:var(--cream);color:var(--soil);}
+    .pd-field input:focus,.pd-field select:focus,.pd-field textarea:focus{
+      border-color:var(--leaf);box-shadow:0 0 0 3px rgba(74,124,89,.1);background:var(--white);
+    }
+    .pd-field input.error,.pd-field select.error{border-color:var(--danger);box-shadow:0 0 0 3px rgba(192,57,43,.1);}
+    .pd-field textarea{resize:vertical;min-height:76px;line-height:1.55;}
+    .pd-frow{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+    .pd-frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;}
+
+    /* MESSAGES */
+    .pd-msg{display:none;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:.82rem;align-items:center;gap:8px;border-left:3px solid;}
+    .pd-msg.show{display:flex;}
+    .pd-msg.err{background:rgba(192,57,43,.07);border-color:var(--danger);color:var(--danger);}
+    .pd-msg.ok{background:#f0fdf4;border-color:#3dba7e;color:#166534;}
+
+    /* SUBMIT BUTTON */
+    .pd-btn-submit{
+      width:100%;padding:13px;border:none;border-radius:10px;
+      background:linear-gradient(135deg,var(--leaf) 0%,var(--leaf-l) 100%);
+      color:var(--white);font-family:'DM Sans',sans-serif;font-size:.92rem;font-weight:600;
+      cursor:pointer;transition:all .25s;margin-top:6px;
+      display:flex;align-items:center;justify-content:center;gap:7px;
+      box-shadow:0 4px 18px rgba(74,124,89,.28);letter-spacing:.03em;
+    }
+    .pd-btn-submit:hover{transform:translateY(-1px);box-shadow:0 8px 26px rgba(74,124,89,.4);}
+    .pd-btn-submit:disabled{opacity:.55;cursor:not-allowed;transform:none;}
+
+    /* VIEW MY DEALS LINK */
+    .view-deals-bar{
+      margin-top:20px;padding:14px 18px;
+      background:var(--sky);border:1px solid var(--sky2);border-radius:12px;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+      transition:background .4s,border-color .4s;
+    }
+    .view-deals-bar span{font-size:.83rem;color:var(--muted2);transition:color .4s;}
+    .btn-view-deals{
+      padding:7px 16px;border:1.5px solid rgba(74,124,89,.3);border-radius:8px;
+      background:var(--white);color:var(--leaf-d);font-family:'DM Sans',sans-serif;
+      font-size:.82rem;font-weight:500;cursor:pointer;transition:all .2s;
+      text-decoration:none;display:inline-block;
+    }
+    .btn-view-deals:hover{background:var(--leaf);color:var(--white);border-color:var(--leaf);}
+
+    @media(max-width:480px){
+      .pd-frow,.pd-frow3{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- THEME TOGGLE -->
+<div class="theme-toggle">
+  <button class="theme-btn active" id="btn-light" onclick="setTheme('light')" title="Light Theme">☀️</button>
+  <button class="theme-btn" id="btn-dark" onclick="setTheme('dark')" title="Dark Theme">🌙</button>
+</div>
+
+<div class="hdr">
+  <div class="hdr-brand">
+    <div class="hdr-icon">🏪</div>
+    <div>
+      <div class="hdr-name">Kisan Setu</div>
+      <div class="hdr-sub">Post a Deal</div>
+    </div>
+  </div>
+  <div class="hdr-user">
+    <span class="hdr-uname" id="hdrName"></span>
+    <span class="role-badge">Dealer</span>
+  </div>
+</div>
+
+<div class="main">
+  <div class="sec-hdr">
+    <div>
+      <h2>Post Your Crop Requirement</h2>
+      <p>Farmers across India will see your listing and can express interest directly</p>
+    </div>
+    <a href="#" class="btn-back" onclick="backToDashboard()">← Back to Profile</a>
+  </div>
+
+  <!-- FORM PANEL (full width) -->
+  <div class="pd-panel">
+    <div class="pd-panel-title">📋 New Deal Requirement</div>
+    <div class="pd-panel-sub">Post your crop buying requirement. Verified farmers across India will see your listing and can express interest directly.</div>
+    <div class="pd-msg" id="formMsg"></div>
+
+    <div class="pd-sec-lbl">Commodity Details</div>
+    <div class="pd-field">
+      <label>Crop / Commodity Required ✱</label>
+      <select id="pd_crop">
+        <option value="">Select crop</option>
+        <option>Rice / Paddy</option><option>Wheat</option><option>Maize / Corn</option>
+        <option>Sugarcane / Sugar</option><option>Cotton</option><option>Soybean</option>
+        <option>Pulses (Chana, Moong, Urad)</option><option>Vegetables</option>
+        <option>Fruits</option><option>Spices</option><option>Oilseeds</option>
+        <option>Onion / Potato</option><option>Other</option>
+      </select>
+    </div>
+    <div class="pd-frow">
+      <div class="pd-field">
+        <label>Crop Grade / Quality ✱</label>
+        <select id="pd_grade">
+          <option value="">Select grade</option>
+          <option>FAQ (Fair Average Quality)</option>
+          <option>Grade A (Premium)</option>
+          <option>Grade B (Standard)</option>
+          <option>Grade C (Below Standard)</option>
+          <option>Organic Certified</option>
+          <option>Export Quality</option>
+          <option>Any Grade Acceptable</option>
+        </select>
+      </div>
+      <div class="pd-field">
+        <label>Variety (optional)</label>
+        <input type="text" id="pd_variety" placeholder="e.g. Basmati 1121"/>
+      </div>
+    </div>
+
+    <div class="pd-sec-lbl">Quantity & Pricing</div>
+    <div class="pd-frow3">
+      <div class="pd-field">
+        <label>Quantity Required ✱</label>
+        <input type="number" id="pd_qty" placeholder="e.g. 500" min="1"/>
+      </div>
+      <div class="pd-field">
+        <label>Unit</label>
+        <select id="pd_unit">
+          <option>Quintal</option><option>Tonne</option>
+          <option>Kg</option><option>Bag (50 kg)</option>
+        </select>
+      </div>
+      <div class="pd-field">
+        <label>Negotiable?</label>
+        <select id="pd_negotiable">
+          <option value="Yes">Yes, open</option>
+          <option value="No">No, fixed</option>
+          <option value="Partial">Partially</option>
+        </select>
+      </div>
+    </div>
+    <div class="pd-frow">
+      <div class="pd-field">
+        <label>Offered Price (₹) ✱</label>
+        <input type="number" id="pd_price" placeholder="e.g. 2200" min="1"/>
+      </div>
+      <div class="pd-field">
+        <label>Price Per</label>
+        <select id="pd_price_unit">
+          <option>Per Quintal</option><option>Per Tonne</option>
+          <option>Per Kg</option><option>Per Bag</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="pd-sec-lbl">Location & Logistics</div>
+    <div class="pd-frow">
+      <div class="pd-field">
+        <label>Your State ✱</label>
+        <select id="pd_state" onchange="populateCities('pd_state','pd_city')">
+          <option value="">Select state</option>
+          <option>Andhra Pradesh</option><option>Assam</option><option>Bihar</option>
+          <option>Chhattisgarh</option><option>Gujarat</option><option>Haryana</option>
+          <option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option>
+          <option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option>
+          <option>Odisha</option><option>Punjab</option><option>Rajasthan</option>
+          <option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option>
+          <option>Uttarakhand</option><option>West Bengal</option><option>Other</option>
+        </select>
+      </div>
+      <div class="pd-field">
+        <label>City / Mandi ✱</label>
+        <select id="pd_city"><option value="">Select city</option></select>
+      </div>
+    </div>
+    <div class="pd-field">
+      <label>Delivery / Pickup Preference</label>
+      <select id="pd_delivery">
+        <option value="Self-pickup">Self-pickup — I'll arrange transport</option>
+        <option value="Doorstep">Doorstep delivery required</option>
+        <option value="Both">Either is fine</option>
+      </select>
+    </div>
+    <div class="pd-field">
+      <label>Acceptable Farmer Source States (optional)</label>
+      <input type="text" id="pd_src_states" placeholder="e.g. Punjab, Haryana — leave blank for any state"/>
+    </div>
+
+    <div class="pd-sec-lbl">Additional Information</div>
+    <div class="pd-frow">
+      <div class="pd-field">
+        <label>Deal Valid Till</label>
+        <input type="date" id="pd_deadline"/>
+      </div>
+      <div class="pd-field">
+        <label>Contact Phone</label>
+        <input type="tel" id="pd_contact" placeholder="10-digit number"/>
+      </div>
+    </div>
+    <div class="pd-field">
+      <label>Special Requirements / Notes</label>
+      <textarea id="pd_notes" placeholder="e.g. Moisture below 14%, sorted & cleaned, HDPE bags, FPO preferred..."></textarea>
+    </div>
+
+    <button class="pd-btn-submit" id="submitBtn" onclick="submitDeal()">✓ &nbsp;Post This Deal</button>
+  </div>
+
+  <!-- VIEW MY DEALS CTA -->
+  <div class="view-deals-bar">
+    <span>🌾 Want to view or manage your posted deals?</span>
+    <a href="my_deals.html" class="btn-view-deals">View My Deals →</a>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:3000/api';
+
+var STATE_CITIES = {
+  "Andhra Pradesh":["Visakhapatnam","Vijayawada","Guntur","Nellore","Kurnool","Rajahmundry","Tirupati","Kakinada","Kadapa","Anantapur","Vizianagaram","Eluru","Ongole","Nandyal","Chittoor","Hindupur","Bhimavaram","Machilipatnam","Adoni","Tenali","Proddatur","Amaravati"],
+  "Assam":["Guwahati","Silchar","Dibrugarh","Jorhat","Nagaon","Tinsukia","Tezpur","Bongaigaon","Dhubri","Diphu","North Lakhimpur","Sibsagar","Goalpara","Barpeta","Karimganj","Hailakandi","Golaghat","Morigaon","Nalbari","Kokrajhar"],
+  "Bihar":["Patna","Gaya","Bhagalpur","Muzaffarpur","Purnia","Darbhanga","Bihar Sharif","Arrah","Begusarai","Katihar","Munger","Chhapra","Danapur","Bettiah","Saharsa","Sasaram","Hajipur","Dehri","Siwan","Motihari","Nawada","Bagaha","Buxar","Kishanganj","Sitamarhi","Jamalpur","Jehanabad","Aurangabad","Lakhisarai","Supaul"],
+  "Chhattisgarh":["Raipur","Bhilai","Bilaspur","Korba","Durg","Rajnandgaon","Jagdalpur","Raigarh","Ambikapur","Mahasamund","Dhamtari","Chirmiri","Bhatapara","Naila Janjgir","Tilda Newra","Mungeli","Manendragarh","Sakti"],
+  "Gujarat":["Ahmedabad","Surat","Vadodara","Rajkot","Bhavnagar","Jamnagar","Junagadh","Gandhinagar","Anand","Bharuch","Morbi","Nadiad","Surendranagar","Mehsana","Patan","Botad","Amreli","Valsad","Navsari","Porbandar","Gandhidham","Godhra","Palanpur","Deesa","Ankleshwar","Veraval","Gondal","Kadi","Wankaner","Dhoraji"],
+  "Haryana":["Faridabad","Gurugram","Rohtak","Hisar","Karnal","Panipat","Ambala","Yamunanagar","Sonipat","Panchkula","Bhiwani","Bahadurgarh","Jind","Sirsa","Thanesar","Kaithal","Rewari","Palwal","Hansi","Narnaul","Fatehabad","Gohana","Tohana","Pundri","Pehowa","Hodal"],
+  "Himachal Pradesh":["Shimla","Solan","Dharamshala","Mandi","Palampur","Baddi","Nahan","Paonta Sahib","Sundarnagar","Chamba","Una","Hamirpur","Bilaspur","Kullu","Manali","Keylong","Reckong Peo","Rampur"],
+  "Jharkhand":["Ranchi","Jamshedpur","Dhanbad","Bokaro","Deoghar","Phusro","Hazaribagh","Giridih","Ramgarh","Medininagar","Chirkunda","Mihijam","Jugsalai","Lohardaga","Simdega","Chaibasa","Dumka","Godda","Pakur","Sahibganj","Gumla"],
+  "Karnataka":["Bengaluru","Mysuru","Mangaluru","Hubballi","Belagavi","Kalaburagi","Davanagere","Ballari","Vijayapura","Shivamogga","Tumakuru","Raichur","Bidar","Dharwad","Bagalkot","Hassan","Gadag","Udupi","Chitradurga","Kolar","Mandya","Chikkamagaluru","Koppal","Haveri","Yadgir","Chamarajanagar","Kodagu"],
+  "Kerala":["Thiruvananthapuram","Kochi","Kozhikode","Thrissur","Kollam","Palakkad","Alappuzha","Kannur","Kottayam","Malappuram","Kasaragod","Pathanamthitta","Wayanad","Idukki","Ernakulam","Manjeri","Thalassery","Ponnani","Chalakudy","Guruvayur"],
+  "Madhya Pradesh":["Bhopal","Indore","Jabalpur","Gwalior","Ujjain","Sagar","Dewas","Satna","Ratlam","Rewa","Murwara","Singrauli","Burhanpur","Khandwa","Bhind","Chhindwara","Guna","Shivpuri","Vidisha","Chhatarpur","Damoh","Mandsaur","Khargone","Neemuch","Pithampur","Hoshangabad","Itarsi","Sehore","Seoni","Datia","Nagda"],
+  "Maharashtra":["Mumbai","Pune","Nagpur","Thane","Nashik","Aurangabad","Solapur","Kalyan","Mira-Bhayandar","Vasai-Virar","Navi Mumbai","Amravati","Nanded","Kolhapur","Sangli","Jalgaon","Akola","Latur","Dhule","Ahmednagar","Chandrapur","Parbhani","Ichalkaranji","Jalna","Ambernath","Bhiwandi","Shirdi","Satara","Osmanabad","Ratnagiri","Wardha","Yavatmal","Buldhana","Hingoli"],
+  "Odisha":["Bhubaneswar","Cuttack","Rourkela","Brahmapur","Sambalpur","Puri","Balasore","Bhadrak","Baripada","Jharsuguda","Bargarh","Jeypore","Rayagada","Angul","Dhenkanal","Kendujhar","Bolangir","Paradip","Bhawanipatna","Sundargarh"],
+  "Punjab":["Ludhiana","Amritsar","Jalandhar","Patiala","Bathinda","Mohali","Hoshiarpur","Batala","Pathankot","Moga","Abohar","Malerkotla","Khanna","Phagwara","Muktsar","Barnala","Rajpura","Firozpur","Kapurthala","Sangrur","Fatehgarh Sahib","Ropar","Nawanshahr","Tarn Taran","Mansa","Gurdaspur","Fazilka"],
+  "Rajasthan":["Jaipur","Jodhpur","Kota","Bikaner","Ajmer","Udaipur","Bhilwara","Alwar","Bharatpur","Sikar","Pali","Sri Ganganagar","Dhaulpur","Tonk","Beawar","Hanumangarh","Kishangarh","Baran","Jhalawar","Chittorgarh","Nagaur","Barmer","Jhunjhunu","Banswara","Dausa","Sawai Madhopur","Churu","Rajsamand","Jaisalmer","Karauli","Sirohi","Pratapgarh","Bundi"],
+  "Tamil Nadu":["Chennai","Coimbatore","Madurai","Tiruchirappalli","Salem","Tirunelveli","Tiruppur","Erode","Vellore","Thoothukudi","Dindigul","Thanjavur","Ranipet","Sivakasi","Karur","Udhagamandalam","Hosur","Nagercoil","Kanchipuram","Karaikkudi","Neyveli","Cuddalore","Kumbakonam","Tiruvannamalai","Pollachi","Rajapalayam","Nagapattinam"],
+  "Telangana":["Hyderabad","Warangal","Nizamabad","Karimnagar","Ramagundam","Khammam","Mahbubnagar","Nalgonda","Adilabad","Suryapet","Miryalaguda","Jagtial","Mancherial","Nirmal","Kothagudem","Bodhan","Siddipet","Bhongir","Vikarabad","Wanaparthy","Sangareddy","Zahirabad"],
+  "Uttar Pradesh":["Lucknow","Kanpur","Ghaziabad","Agra","Meerut","Varanasi","Prayagraj","Bareilly","Aligarh","Moradabad","Saharanpur","Gorakhpur","Noida","Firozabad","Jhansi","Muzaffarnagar","Mathura","Rampur","Shahjahanpur","Farrukhabad","Mau","Hapur","Etawah","Mirzapur","Bulandshahr","Sambhal","Amroha","Hardoi","Fatehpur","Raebareli","Orai","Sitapur","Bahraich","Unnao","Jaunpur","Lakhimpur","Hathras","Banda","Pilibhit","Barabanki","Gonda","Mainpuri","Etah","Deoria","Sultanpur","Azamgarh","Bijnor","Ballia","Basti","Greater Noida","Vrindavan"],
+  "Uttarakhand":["Dehradun","Haridwar","Roorkee","Haldwani","Rudrapur","Kashipur","Rishikesh","Kotdwar","Ramnagar","Pithoragarh","Almora","Nainital","Mussoorie","Uttarkashi","Bageshwar","Champawat","Tehri"],
+  "West Bengal":["Kolkata","Howrah","Durgapur","Asansol","Siliguri","Bardhaman","Malda","Baharampur","Habra","Kharagpur","Shantipur","Dankuni","Ranaghat","Uluberia","Medinipur","Haldia","Raiganj","Krishnanagar","Nabadwip","Bankura","Purulia","Cooch Behar","Jalpaiguri","Balurghat","Basirhat","Bangaon","Darjeeling"],
+  "Other":["Other"]
+};
+
+function populateCities(stateSelectId, citySelectId) {
+  var state  = document.getElementById(stateSelectId).value;
+  var cityEl = document.getElementById(citySelectId);
+  cityEl.innerHTML = '<option value="">Select city</option>';
+  if (state && STATE_CITIES[state]) {
+    STATE_CITIES[state].forEach(function(city){
+      var opt = document.createElement('option'); opt.value=city; opt.textContent=city; cityEl.appendChild(opt);
+    });
+  }
+}
+
+// ── THEME ──
+function setTheme(t) {
+  document.documentElement.classList.remove('theme-dark');
+  if (t === 'dark') document.documentElement.classList.add('theme-dark');
+  document.getElementById('btn-light').classList.toggle('active', t !== 'dark');
+  document.getElementById('btn-dark').classList.toggle('active', t === 'dark');
+  localStorage.setItem('ks_post_deal_theme', t);
+}
+(function(){ setTheme(localStorage.getItem('ks_post_deal_theme') === 'dark' ? 'dark' : 'light'); })();
+
+// ── HELPERS ──
+function pdV(id) { return document.getElementById(id).value.trim(); }
+function mkErr(id)  { document.getElementById(id).classList.add('error'); }
+function clrErr(id) { document.getElementById(id).classList.remove('error'); }
+function showPdMsg(id, type, txt) {
+  var el = document.getElementById(id);
+  el.textContent = txt;
+  el.className = 'pd-msg ' + type + ' show';
+}
+function hidePdMsg(id) { document.getElementById(id).classList.remove('show'); }
+
+function getUser()  { return JSON.parse(localStorage.getItem('ks_dealer_user')  || '{}'); }
+function getToken() { return localStorage.getItem('ks_dealer_token') || ''; }
+
+// ── BACK TO DASHBOARD ──
+function backToDashboard() {
+  window.close();
+  setTimeout(function(){ window.location.href = 'dealer_login.html'; }, 100);
+}
+
+// ── SUBMIT DEAL — saves to MySQL via backend ──
+async function submitDeal() {
+  hidePdMsg('formMsg');
+  var req = ['pd_crop','pd_grade','pd_qty','pd_price','pd_state','pd_city'];
+  req.forEach(clrErr);
+  var ok = true;
+  if (!pdV('pd_crop'))  { mkErr('pd_crop');  ok=false; }
+  if (!pdV('pd_grade')) { mkErr('pd_grade'); ok=false; }
+  if (!pdV('pd_qty')   || parseFloat(pdV('pd_qty'))  <= 0) { mkErr('pd_qty');   ok=false; }
+  if (!pdV('pd_price') || parseFloat(pdV('pd_price'))<= 0) { mkErr('pd_price'); ok=false; }
+  if (!pdV('pd_state')) { mkErr('pd_state'); ok=false; }
+  if (!pdV('pd_city'))  { mkErr('pd_city');  ok=false; }
+  if (!ok) { showPdMsg('formMsg','err','⚠  Please fill all required fields (marked ✱)'); return; }
+
+  var token = getToken();
+  if (!token) {
+    showPdMsg('formMsg','err','⚠  You are not logged in. Please log in as a dealer first.');
+    return;
+  }
+
+  var u = getUser();
+
+  // ── Field names match exactly what the backend expects ──
+  var dealPayload = {
+    id:           'DEAL-' + Date.now(),   // deal_ref in DB
+    crop:         pdV('pd_crop'),
+    grade:        pdV('pd_grade'),
+    variety:      pdV('pd_variety')      || null,
+    qty:          pdV('pd_qty'),
+    unit:         document.getElementById('pd_unit').value,
+    price:        pdV('pd_price'),
+    priceUnit:    document.getElementById('pd_price_unit').value,
+    negotiable:   document.getElementById('pd_negotiable').value,
+    state:        pdV('pd_state'),
+    city:         pdV('pd_city'),
+    delivery:     document.getElementById('pd_delivery').value,
+    srcStates:    pdV('pd_src_states')   || 'Any',
+    deadline:     pdV('pd_deadline')     || null,
+    contact:      pdV('pd_contact')      || null,
+    notes:        pdV('pd_notes')        || null,
+    dealerName:   u.business_name || u.name || 'Dealer',
+    dealerPhone:  u.phone  || null,
+    dealerCity:   u.city   || null,
+    dealerState:  u.state  || null
+  };
+
+  var btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.innerHTML = 'Posting...';
+
+  try {
+    var res = await fetch(API + '/dealer/deals', {
+      method:  'POST',
+      headers: {
+        'Content-Type':  'application/json',
+        'Authorization': 'Bearer ' + token
+      },
+      body: JSON.stringify(dealPayload)
+    });
+
+    var data = await res.json();
+
+    if (data.success) {
+      // Also save to localStorage so my_deals.html can read it offline
+      var all = JSON.parse(localStorage.getItem('ks_posted_deals') || '[]');
+      all.unshift(Object.assign({}, dealPayload, { postedAt: new Date().toISOString(), interests: [] }));
+      localStorage.setItem('ks_posted_deals', JSON.stringify(all));
+
+      showPdMsg('formMsg','ok','✓  Deal posted and saved! Farmers can now see this listing.');
+
+      // Reset form
+      ['pd_crop','pd_grade','pd_variety','pd_qty','pd_price',
+       'pd_deadline','pd_contact','pd_notes','pd_src_states'].forEach(function(id){
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('pd_city').innerHTML    = '<option value="">Select city</option>';
+      document.getElementById('pd_unit').value        = 'Quintal';
+      document.getElementById('pd_price_unit').value  = 'Per Quintal';
+      document.getElementById('pd_negotiable').value  = 'Yes';
+      document.getElementById('pd_delivery').value    = 'Self-pickup';
+
+      setTimeout(function(){ hidePdMsg('formMsg'); }, 6000);
+
+    } else {
+      // Show the actual error from the server
+      showPdMsg('formMsg','err','⚠  ' + (data.message || 'Server rejected the deal. Please try again.'));
+    }
+
+  } catch (err) {
+    // Network error — show it clearly instead of swallowing it
+    showPdMsg('formMsg','err','⚠  Cannot connect to server. Make sure your backend is running on port 3000. (' + err.message + ')');
+  }
+
+  btn.disabled = false; btn.innerHTML = '✓ &nbsp;Post This Deal';
+}
+
+// ── INIT ──
+window.addEventListener('load', function(){
+  var u = getUser();
+  document.getElementById('hdrName').textContent = u.business_name || u.name || u.username || 'Dealer';
+
+  if (u.state) {
+    document.getElementById('pd_state').value = u.state;
+    populateCities('pd_state','pd_city');
+    if (u.city) {
+      setTimeout(function(){ document.getElementById('pd_city').value = u.city; }, 80);
+    }
+  }
+  if (u.phone) document.getElementById('pd_contact').value = u.phone;
+
+  var today = new Date().toISOString().split('T')[0];
+  document.getElementById('pd_deadline').min = today;
+});
+</script>
+</body>
+</html>

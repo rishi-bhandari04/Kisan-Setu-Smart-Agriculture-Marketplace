@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kisan Setu – Explore Dealer Deals</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --leaf:   #4a7c59;
+      --leaf-l: #6aaa7d;
+      --leaf-d: #2e5c3e;
+      --soil:   #3b2a1a;
+      --cream:  #fdf8f0;
+      --sky:    #e8f4ea;
+      --sky2:   #d0ecd6;
+      --white:  #ffffff;
+      --muted:  #7a8a78;
+      --muted2: #5a6a58;
+      --danger: #c0392b;
+      --gold:   #c9a84c;
+      --r: 12px;
+      --sh:  0 4px 24px rgba(59,42,26,.1);
+      --shl: 0 12px 48px rgba(59,42,26,.15);
+    }
+
+    /* ── DARK THEME ── */
+    html.theme-black {
+      --soil:   #eef0f5;
+      --cream:  #0b1220;
+      --sky:    #1a2438;
+      --sky2:   #222f45;
+      --white:  #111827;
+      --muted:  #7d8ba0;
+      --muted2: #a8b3c4;
+      --sh:  0 4px 24px rgba(0,0,0,.4);
+      --shl: 0 12px 48px rgba(0,0,0,.5);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream); min-height: 100vh;
+      color: var(--soil); transition: background .35s, color .35s;
+    }
+
+    /* ── THEME TOGGLE ── */
+    .theme-toggle {
+      position: fixed; top: 16px; right: 16px; z-index: 999;
+      display: flex; align-items: center; gap: 4px;
+      background: var(--white); border: 1.5px solid rgba(59,42,26,0.15);
+      border-radius: 30px; padding: 4px;
+      box-shadow: var(--sh); transition: background .3s, border-color .3s;
+    }
+    html.theme-black .theme-toggle { border-color: rgba(255,255,255,0.12); }
+    .theme-btn {
+      width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer;
+      display: grid; place-items: center; font-size: .82rem; transition: all .2s; position: relative;
+    }
+    .theme-btn-green { background: #4a7c59; color: #fff; }
+    .theme-btn-black { background: #0d0f14; color: #fff; border: 2px solid rgba(255,255,255,0.15); }
+    .theme-btn.active::after {
+      content: ''; position: absolute; inset: -3px;
+      border-radius: 50%; border: 2px solid var(--leaf);
+    }
+    .theme-btn:hover { transform: scale(1.1); }
+
+    /* ── HEADER ── */
+    .hdr {
+      background: var(--white); border-bottom: 1px solid rgba(74,124,89,.15);
+      padding: 0 24px;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 12px rgba(59,42,26,.06);
+      transition: background .35s, border-color .35s;
+    }
+    .hdr-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px;
+    }
+    .hdr-brand { display: flex; align-items: center; gap: 10px; }
+    .hdr-icon {
+      width: 36px; height: 36px; background: var(--leaf);
+      border-radius: 8px; display: grid; place-items: center; font-size: 18px;
+      transition: background .35s;
+    }
+    .hdr-name {
+      font-family: 'Playfair Display', serif; font-size: 1.2rem;
+      color: var(--soil); font-weight: 700; transition: color .35s;
+    }
+    .hdr-sub {
+      font-size: .68rem; color: var(--muted); text-transform: uppercase;
+      letter-spacing: .05em; transition: color .35s;
+    }
+    .hdr-right { display: flex; align-items: center; gap: 10px; }
+    .farmer-badge {
+      padding: 4px 12px; border-radius: 20px; font-size: .72rem;
+      font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+      background: var(--sky); color: var(--leaf-d); border: 1px solid var(--sky2);
+      transition: background .35s, color .35s, border-color .35s;
+    }
+    .btn-back-profile {
+      padding: 8px 16px; border: 1.5px solid rgba(74,124,89,.3);
+      border-radius: 8px; background: transparent; color: var(--leaf);
+      font-family: 'DM Sans', sans-serif; font-size: .83rem; font-weight: 500;
+      cursor: pointer; transition: all .2s; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-back-profile:hover { background: var(--sky); }
+    html.theme-black .btn-back-profile { color: #6aaa7d; border-color: rgba(106,170,125,.3); }
+    html.theme-black .btn-back-profile:hover { background: rgba(106,170,125,.1); }
+
+    /* ── MAIN ── */
+    .main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+
+    /* ── PAGE TITLE SECTION ── */
+    .page-hero {
+      background: linear-gradient(135deg, var(--leaf) 0%, var(--leaf-l) 100%);
+      border-radius: 18px; padding: 28px 32px; margin-bottom: 26px;
+      position: relative; overflow: hidden;
+    }
+    .page-hero::after {
+      content: '🏪'; position: absolute; right: 24px; top: 50%;
+      transform: translateY(-50%); font-size: 5rem; opacity: .12;
+    }
+    .page-hero-label {
+      font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+      color: rgba(255,255,255,.75); font-weight: 600; margin-bottom: 6px;
+    }
+    .page-hero h1 {
+      font-family: 'Playfair Display', serif; font-size: 1.9rem;
+      font-weight: 800; color: #fff; margin-bottom: 6px; line-height: 1.2;
+    }
+    .page-hero p { font-size: .9rem; color: rgba(255,255,255,.8); max-width: 460px; line-height: 1.6; }
+
+    /* ── STATS ROW ── */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px;
+    }
+    .stat-box {
+      background: var(--white); border: 1px solid rgba(74,124,89,.12);
+      border-radius: 14px; padding: 16px 18px;
+      box-shadow: var(--sh); transition: background .35s, border-color .35s;
+    }
+    html.theme-black .stat-box { background: #151820; border-color: rgba(106,170,125,.12); }
+    .stat-box-icon { font-size: 1.5rem; margin-bottom: 6px; }
+    .stat-box-lbl { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .stat-box-val { font-size: 1.3rem; font-weight: 700; color: var(--leaf); margin-top: 2px; }
+    html.theme-black .stat-box-val { color: #6aaa7d; }
+
+    /* ── FILTERS ── */
+    .filters-bar {
+      background: var(--white); border: 1px solid rgba(74,124,89,.1);
+      border-radius: 14px; padding: 16px 20px; margin-bottom: 22px;
+      display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;
+      box-shadow: var(--sh); transition: background .35s, border-color .35s;
+    }
+    html.theme-black .filters-bar { background: #151820; border-color: rgba(106,170,125,.12); }
+    .fg { display: flex; flex-direction: column; gap: 5px; min-width: 150px; flex: 1; }
+    .fg label {
+      font-size: .72rem; font-weight: 600; color: var(--muted2);
+      text-transform: uppercase; letter-spacing: .06em; transition: color .35s;
+    }
+    .fg select, .fg input {
+      padding: 9px 12px; border: 1.5px solid rgba(59,42,26,.15);
+      border-radius: var(--r); background: var(--cream);
+      font-family: 'DM Sans', sans-serif; font-size: .86rem;
+      color: var(--soil); outline: none; appearance: none;
+      transition: border-color .2s, background .35s, color .35s;
+    }
+    html.theme-black .fg select, html.theme-black .fg input {
+      background: #1c2030; border-color: rgba(255,255,255,.1); color: #eef0f5;
+    }
+    .fg select:focus, .fg input:focus { border-color: var(--leaf); }
+    html.theme-black .fg select option { background: #1c2030; }
+    .filter-btns { display: flex; gap: 8px; align-items: flex-end; }
+    .btn-search {
+      padding: 10px 22px; border: none; border-radius: var(--r);
+      background: var(--leaf); color: #fff; font-family: 'DM Sans', sans-serif;
+      font-size: .88rem; font-weight: 600; cursor: pointer; transition: all .2s;
+      white-space: nowrap;
+    }
+    .btn-search:hover { background: var(--leaf-d); transform: translateY(-1px); }
+    .btn-clear {
+      padding: 10px 16px; border: 1.5px solid rgba(59,42,26,.18); border-radius: var(--r);
+      background: transparent; color: var(--muted); font-family: 'DM Sans', sans-serif;
+      font-size: .88rem; cursor: pointer; transition: all .2s; white-space: nowrap;
+    }
+    .btn-clear:hover { border-color: var(--danger); color: var(--danger); }
+    html.theme-black .btn-clear { border-color: rgba(255,255,255,.12); color: var(--muted); }
+
+    /* ── RESULTS HEADER ── */
+    .results-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+    }
+    .results-hdr h2 {
+      font-family: 'Playfair Display', serif; font-size: 1.35rem;
+      color: var(--soil); transition: color .35s;
+    }
+    .results-count {
+      background: rgba(74,124,89,.1); border: 1px solid rgba(74,124,89,.2);
+      border-radius: 20px; padding: 4px 14px; font-size: .75rem;
+      color: var(--leaf-d); font-weight: 600;
+      transition: background .35s, color .35s;
+    }
+    html.theme-black .results-count { color: #6aaa7d; background: rgba(106,170,125,.1); border-color: rgba(106,170,125,.2); }
+
+    /* ── DEALS GRID ── */
+    .deals-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px;
+    }
+
+    /* ── DEAL CARD ── */
+    .deal-card {
+      background: var(--white); border: 1px solid rgba(74,124,89,.1);
+      border-radius: 16px; padding: 22px;
+      box-shadow: var(--sh); transition: all .25s; position: relative; overflow: hidden;
+    }
+    html.theme-black .deal-card { background: #151820; border-color: rgba(106,170,125,.12); }
+    .deal-card::before {
+      content: ''; position: absolute; top: 0; left: 0;
+      width: 4px; height: 100%;
+      background: linear-gradient(to bottom, var(--leaf), var(--leaf-l));
+      border-radius: 2px 0 0 2px;
+    }
+    .deal-card:hover { transform: translateY(-3px); box-shadow: var(--shl); border-color: rgba(74,124,89,.3); }
+    html.theme-black .deal-card:hover { border-color: rgba(106,170,125,.25); }
+
+    .dc-top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      margin-bottom: 10px;
+    }
+    .dc-crop {
+      font-family: 'Playfair Display', serif; font-size: 1.12rem;
+      font-weight: 700; color: var(--soil); line-height: 1.2; transition: color .35s;
+    }
+    .dc-badges { display: flex; gap: 6px; align-items: center; flex-shrink: 0; flex-wrap: wrap; }
+
+    .grade-badge {
+      font-size: .68rem; padding: 3px 10px; border-radius: 20px; font-weight: 600;
+      background: rgba(201,168,76,.12); border: 1px solid rgba(201,168,76,.3); color: #8a6a1e;
+    }
+    html.theme-black .grade-badge { color: var(--gold); background: rgba(201,168,76,.1); border-color: rgba(201,168,76,.25); }
+
+    .neg-badge {
+      font-size: .66rem; padding: 3px 9px; border-radius: 20px; font-weight: 600;
+      background: rgba(74,124,89,.1); border: 1px solid rgba(74,124,89,.22); color: var(--leaf-d);
+    }
+    html.theme-black .neg-badge { color: #6aaa7d; background: rgba(106,170,125,.1); border-color: rgba(106,170,125,.22); }
+
+    .dc-price {
+      font-size: 1.35rem; font-weight: 700; color: var(--leaf); margin-bottom: 4px;
+      transition: color .35s;
+    }
+    html.theme-black .dc-price { color: #6aaa7d; }
+    .dc-price span { font-size: .78rem; font-weight: 400; color: var(--muted); }
+
+    .dc-dealer {
+      display: flex; align-items: center; gap: 7px; margin-bottom: 12px;
+      padding: 8px 12px; background: var(--sky); border-radius: 8px;
+      transition: background .35s;
+    }
+    html.theme-black .dc-dealer { background: rgba(106,170,125,.08); }
+    .dc-dealer-icon {
+      width: 28px; height: 28px; background: var(--white); border-radius: 7px;
+      display: grid; place-items: center; font-size: 14px;
+      border: 1px solid rgba(74,124,89,.15); flex-shrink: 0;
+      transition: background .35s;
+    }
+    html.theme-black .dc-dealer-icon { background: #1c2030; border-color: rgba(106,170,125,.2); }
+    .dc-dealer-name { font-size: .84rem; font-weight: 600; color: var(--soil); transition: color .35s; }
+    .dc-dealer-cat  { font-size: .72rem; color: var(--muted); transition: color .35s; }
+
+    .dc-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .dc-meta-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 20px; font-size: .74rem;
+      background: var(--sky); border: 1px solid var(--sky2); color: var(--muted2);
+      transition: background .35s, border-color .35s, color .35s;
+    }
+    html.theme-black .dc-meta-chip { background: rgba(106,170,125,.06); border-color: rgba(106,170,125,.15); color: var(--muted2); }
+
+    .dc-deadline {
+      font-size: .7rem; padding: 3px 9px; border-radius: 10px; font-weight: 600;
+      background: rgba(180,83,9,.1); color: #92400e; border: 1px solid rgba(180,83,9,.2);
+    }
+    html.theme-black .dc-deadline { color: #f59e0b; background: rgba(245,158,11,.1); border-color: rgba(245,158,11,.2); }
+
+    .dc-notes {
+      font-size: .78rem; color: var(--muted); line-height: 1.55;
+      background: var(--cream); border-radius: 8px; padding: 9px 12px; margin-bottom: 14px;
+      border-left: 3px solid rgba(74,124,89,.3); transition: background .35s;
+    }
+    html.theme-black .dc-notes { background: rgba(255,255,255,.03); }
+
+    /* ── INTEREST ACTIONS ── */
+    .dc-actions { display: flex; gap: 8px; }
+
+    .btn-interested {
+      flex: 1; padding: 10px 14px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, var(--leaf) 0%, var(--leaf-l) 100%);
+      color: #fff; font-family: 'DM Sans', sans-serif; font-size: .86rem;
+      font-weight: 600; cursor: pointer; transition: all .2s;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 3px 10px rgba(74,124,89,.25);
+    }
+    .btn-interested:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(74,124,89,.35); }
+    .btn-interested:disabled, .btn-interested.done {
+      background: linear-gradient(135deg, #166534 0%, #22c55e 100%);
+      cursor: default; transform: none; box-shadow: none; opacity: .9;
+    }
+
+    .btn-skip {
+      padding: 10px 14px; border: 1.5px solid rgba(192,57,43,.25);
+      border-radius: 10px; background: transparent; color: var(--danger);
+      font-family: 'DM Sans', sans-serif; font-size: .84rem; cursor: pointer;
+      transition: all .2s; display: flex; align-items: center; gap: 5px;
+      white-space: nowrap;
+    }
+    .btn-skip:hover { background: rgba(192,57,43,.07); border-color: rgba(192,57,43,.5); }
+    html.theme-black .btn-skip { color: #f87185; border-color: rgba(248,113,133,.22); }
+    html.theme-black .btn-skip:hover { background: rgba(248,113,133,.07); }
+
+    .interest-done-msg {
+      display: none; margin-top: 10px; padding: 9px 12px;
+      background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px;
+      font-size: .8rem; color: #166534; align-items: center; gap: 7px;
+    }
+    html.theme-black .interest-done-msg { background: rgba(34,197,94,.1); border-color: rgba(34,197,94,.2); color: #6ee7b7; }
+    .interest-done-msg.show { display: flex; }
+
+    /* ── EMPTY / LOADING ── */
+    .empty-state {
+      grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--muted);
+    }
+    .empty-state .ei { font-size: 3.5rem; margin-bottom: 14px; opacity: .5; }
+    .empty-state h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--muted2); margin-bottom: 6px; }
+    .empty-state p { font-size: .88rem; line-height: 1.7; }
+
+    .loading-state {
+      grid-column: 1 / -1; display: flex; align-items: center; justify-content: center;
+      gap: 12px; padding: 50px; color: var(--muted);
+    }
+    .spinner {
+      width: 24px; height: 24px; border: 3px solid rgba(74,124,89,.2);
+      border-top-color: var(--leaf); border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── MY INTERESTS TAB ── */
+    .tabs {
+      display: flex; gap: 4px; margin-bottom: 22px;
+      background: var(--white); padding: 4px; border-radius: 12px;
+      box-shadow: var(--sh); width: fit-content;
+      transition: background .35s;
+    }
+    html.theme-black .tabs { background: #151820; }
+    .tab {
+      padding: 9px 22px; border: none; border-radius: 9px; background: transparent;
+      color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: .88rem;
+      font-weight: 500; cursor: pointer; transition: all .2s; white-space: nowrap;
+    }
+    .tab.active { background: var(--leaf); color: #fff; }
+    .tab:hover:not(.active) { background: var(--sky); color: var(--leaf-d); }
+    html.theme-black .tab:hover:not(.active) { background: rgba(106,170,125,.1); color: #6aaa7d; }
+
+    .interest-count-dot {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 18px; background: #ef4444; color: #fff;
+      border-radius: 50%; font-size: .65rem; font-weight: 700;
+      margin-left: 5px; vertical-align: middle;
+    }
+
+    /* ── MY INTERESTS LIST ── */
+    .my-int-card {
+      background: var(--white); border: 1px solid rgba(74,124,89,.1);
+      border-radius: 14px; padding: 20px; margin-bottom: 14px;
+      box-shadow: var(--sh); position: relative; overflow: hidden;
+      transition: background .35s, border-color .35s;
+    }
+    html.theme-black .my-int-card { background: #151820; border-color: rgba(106,170,125,.12); }
+    .my-int-card::before {
+      content: ''; position: absolute; top: 0; left: 0;
+      width: 4px; height: 100%;
+      background: linear-gradient(to bottom, #22c55e, #6aaa7d);
+    }
+    .mic-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .mic-crop { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--soil); transition: color .35s; }
+    .mic-int-date { font-size: .72rem; color: var(--muted); }
+    .mic-price-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .mic-price { font-size: 1.1rem; font-weight: 700; color: var(--leaf); transition: color .35s; }
+    html.theme-black .mic-price { color: #6aaa7d; }
+    .mic-price small { font-size: .72rem; font-weight: 400; color: var(--muted); }
+    .mic-dealer-info {
+      background: rgba(74,124,89,.08); border: 1px solid rgba(74,124,89,.15);
+      border-radius: 10px; padding: 12px 14px; margin-bottom: 12px;
+      transition: background .35s, border-color .35s;
+    }
+    html.theme-black .mic-dealer-info { background: rgba(106,170,125,.07); border-color: rgba(106,170,125,.15); }
+    .mic-dealer-title { font-size: .7rem; color: var(--muted2); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 5px; }
+    .mic-dealer-name { font-size: .92rem; font-weight: 600; color: var(--soil); transition: color .35s; }
+    .mic-dealer-meta { font-size: .8rem; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+    .btn-withdraw {
+      padding: 8px 14px; border: 1.5px solid rgba(192,57,43,.25); border-radius: 8px;
+      background: transparent; color: var(--danger); font-family: 'DM Sans', sans-serif;
+      font-size: .8rem; cursor: pointer; transition: all .2s;
+    }
+    .btn-withdraw:hover { background: rgba(192,57,43,.07); }
+    html.theme-black .btn-withdraw { color: #f87185; border-color: rgba(248,113,133,.2); }
+
+    @media(max-width:768px){
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .deals-grid { grid-template-columns: 1fr; }
+      .filters-bar { flex-direction: column; }
+      .fg { min-width: 100%; }
+      .filter-btns { width: 100%; }
+      .btn-search, .btn-clear { flex: 1; }
+      .page-hero { padding: 22px 20px; }
+      .page-hero h1 { font-size: 1.5rem; }
+    }
+    @media(max-width:480px){
+      .stats-row { grid-template-columns: 1fr; }
+      .hdr-inner { padding: 0 16px; }
+      .main { padding: 20px 14px 50px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- THEME TOGGLE -->
+<div class="theme-toggle">
+  <button class="theme-btn theme-btn-green active" id="btn-green" onclick="setTheme('green')" title="Green Theme">🌿</button>
+  <button class="theme-btn theme-btn-black"        id="btn-black" onclick="setTheme('black')" title="Black Theme">🌑</button>
+</div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="hdr-brand">
+      <div class="hdr-icon">🌾</div>
+      <div>
+        <div class="hdr-name">Kisan Setu</div>
+        <div class="hdr-sub">Explore Deals</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <span class="farmer-badge">🌾 Farmer</span>
+      <!-- ✅ FIXED: closes this tab and focuses the opener (profile) tab -->
+      <button class="btn-back-profile" onclick="goBackToProfile()">← Back to Profile</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HERO -->
+  <div class="page-hero">
+    <div class="page-hero-label">Dealer Buy Requests</div>
+    <h1>Explore Dealer Deals</h1>
+    <p>Browse crop buying requirements posted by verified dealers across India. Click "I'm Interested" to let them know you can supply.</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-box-icon">📋</div>
+      <div class="stat-box-lbl">Active Deals</div>
+      <div class="stat-box-val" id="statTotal">—</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-box-icon">✅</div>
+      <div class="stat-box-lbl">My Interests</div>
+      <div class="stat-box-val" id="statInterests">—</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-box-icon">🌾</div>
+      <div class="stat-box-lbl">Crop Types</div>
+      <div class="stat-box-val" id="statCrops">—</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" id="tab-browse" onclick="switchTab('browse')">🔍 Browse All Deals</button>
+    <button class="tab" id="tab-myint" onclick="switchTab('myint')">
+      ✅ My Interests <span class="interest-count-dot" id="intCountDot" style="display:none">0</span>
+    </button>
+  </div>
+
+  <!-- BROWSE TAB -->
+  <div id="view-browse">
+    <!-- FILTERS -->
+    <div class="filters-bar">
+      <div class="fg">
+        <label>Crop Type</label>
+        <select id="f_crop">
+          <option value="">All Crops</option>
+          <option>Rice / Paddy</option><option>Wheat</option><option>Maize / Corn</option>
+          <option>Sugarcane / Sugar</option><option>Cotton</option><option>Soybean</option>
+          <option>Pulses (Chana, Moong, Urad)</option><option>Vegetables</option>
+          <option>Fruits</option><option>Spices</option><option>Oilseeds</option>
+          <option>Onion / Potato</option><option>Other</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>State</label>
+        <select id="f_state">
+          <option value="">All States</option>
+          <option>Andhra Pradesh</option><option>Assam</option><option>Bihar</option>
+          <option>Chhattisgarh</option><option>Gujarat</option><option>Haryana</option>
+          <option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option>
+          <option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option>
+          <option>Odisha</option><option>Punjab</option><option>Rajasthan</option>
+          <option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option>
+          <option>Uttarakhand</option><option>West Bengal</option><option>Other</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Grade</label>
+        <select id="f_grade">
+          <option value="">Any Grade</option>
+          <option>FAQ (Fair Average Quality)</option>
+          <option>Grade A (Premium)</option>
+          <option>Grade B (Standard)</option>
+          <option>Grade C (Below Standard)</option>
+          <option>Organic Certified</option>
+          <option>Export Quality</option>
+          <option>Any Grade Acceptable</option>
+        </select>
+      </div>
+      <div class="fg" style="max-width:160px;">
+        <label>Min Price (₹)</label>
+        <input type="number" id="f_minprice" placeholder="e.g. 1500" min="0"/>
+      </div>
+      <div class="filter-btns">
+        <button class="btn-search" onclick="applyFilters()">🔍 Search</button>
+        <button class="btn-clear"  onclick="clearFilters()">Clear</button>
+      </div>
+    </div>
+
+    <!-- RESULTS HEADER -->
+    <div class="results-hdr">
+      <h2>Dealer Buy Requests</h2>
+      <span class="results-count" id="resultsCount">Loading...</span>
+    </div>
+
+    <!-- DEALS GRID -->
+    <div class="deals-grid" id="dealsGrid">
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <span>Loading dealer deals...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY INTERESTS TAB -->
+  <div id="view-myint" style="display:none">
+    <div class="results-hdr">
+      <h2>My Interests</h2>
+      <span class="results-count" id="myIntCount">0 deals</span>
+    </div>
+    <div id="myIntList">
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <span>Loading...</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+  const API = 'http://localhost:3000/api';
+
+  // ── THEME ──
+  function setTheme(t) {
+    document.documentElement.classList.toggle('theme-black', t === 'black');
+    document.getElementById('btn-green').classList.toggle('active', t === 'green');
+    document.getElementById('btn-black').classList.toggle('active', t === 'black');
+    localStorage.setItem('ks_farmer_theme', t);
+  }
+  (function(){ setTheme(localStorage.getItem('ks_farmer_theme') || 'green'); })();
+
+  // ── STATE ──
+  let allDeals  = [];
+  let myInterests = [];
+
+  function getUser()  { return JSON.parse(localStorage.getItem('ks_user')  || '{}'); }
+  function getToken() { return localStorage.getItem('ks_token') || ''; }
+
+  // ── ✅ FIXED: BACK TO PROFILE ──
+  // Focuses the opener tab (profile page) and closes this tab.
+  // Falls back to navigating directly if no opener exists.
+  function goBackToProfile() {
+    if (window.opener && !window.opener.closed) {
+      window.opener.focus();
+      window.close();
+    } else {
+      window.location.href = 'farmer_login.html';
+    }
+  }
+
+  // ── TABS ──
+  function switchTab(tab) {
+    document.getElementById('tab-browse').classList.toggle('active', tab === 'browse');
+    document.getElementById('tab-myint').classList.toggle('active', tab === 'myint');
+    document.getElementById('view-browse').style.display = tab === 'browse' ? 'block' : 'none';
+    document.getElementById('view-myint').style.display  = tab === 'myint'  ? 'block' : 'none';
+    if (tab === 'myint') renderMyInterests();
+  }
+
+  // ── LOAD DEALS ──
+  async function loadDeals() {
+    const grid = document.getElementById('dealsGrid');
+    grid.innerHTML = '<div class="loading-state"><div class="spinner"></div><span>Loading dealer deals...</span></div>';
+
+    try {
+      const res  = await fetch(API + '/dealer/deals', { headers: { 'Authorization': 'Bearer ' + getToken() } });
+      const data = await res.json();
+      allDeals = (data.deals && Array.isArray(data.deals)) ? data.deals : [];
+    } catch(e) {
+      allDeals = JSON.parse(localStorage.getItem('ks_posted_deals') || '[]');
+    }
+
+    const local = JSON.parse(localStorage.getItem('ks_posted_deals') || '[]');
+    local.forEach(function(ld) {
+      if (!allDeals.find(function(d){ return d.id === ld.id; })) allDeals.unshift(ld);
+    });
+
+    myInterests = JSON.parse(localStorage.getItem('ks_farmer_interests') || '[]');
+
+    updateStats();
+    applyFilters();
+  }
+
+  function updateStats() {
+    const today = new Date(); today.setHours(0,0,0,0);
+    const active = allDeals.filter(function(d){
+      if (!d.deadline) return true;
+      return new Date(d.deadline) >= today;
+    });
+    const crops = new Set(allDeals.map(function(d){ return d.crop; }).filter(Boolean));
+
+    document.getElementById('statTotal').textContent     = active.length;
+    document.getElementById('statInterests').textContent = myInterests.length;
+    document.getElementById('statCrops').textContent     = crops.size;
+
+    const dot = document.getElementById('intCountDot');
+    if (myInterests.length > 0) {
+      dot.textContent   = myInterests.length;
+      dot.style.display = 'inline-flex';
+    } else { dot.style.display = 'none'; }
+  }
+
+  function applyFilters() {
+    const crop     = document.getElementById('f_crop').value;
+    const state    = document.getElementById('f_state').value;
+    const grade    = document.getElementById('f_grade').value;
+    const minPrice = parseFloat(document.getElementById('f_minprice').value) || 0;
+    const today    = new Date(); today.setHours(0,0,0,0);
+
+    const filtered = allDeals.filter(function(d) {
+      if (d.deadline) {
+        const dl = new Date(d.deadline); if (dl < today) return false;
+      }
+      if (crop  && d.crop  !== crop)  return false;
+      if (state && d.state !== state) return false;
+      if (grade && d.grade !== grade) return false;
+      if (minPrice > 0 && parseFloat(d.price) < minPrice) return false;
+      return true;
+    });
+
+    document.getElementById('resultsCount').textContent = filtered.length + ' deal' + (filtered.length !== 1 ? 's' : '') + ' found';
+    renderDeals(filtered);
+  }
+
+  function clearFilters() {
+    ['f_crop','f_state','f_grade'].forEach(function(id){ document.getElementById(id).value = ''; });
+    document.getElementById('f_minprice').value = '';
+    applyFilters();
+  }
+
+  // ── RENDER DEALS ──
+  function renderDeals(deals) {
+    const grid = document.getElementById('dealsGrid');
+    if (deals.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <div class="ei">📭</div>
+          <h3>No deals found</h3>
+          <p>Try adjusting the filters or check back later.<br/>Dealers post new requirements regularly.</p>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = deals.map(function(d) {
+      const interested = myInterests.includes(d.id);
+      const postedDate = new Date(d.postedAt).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'2-digit' });
+      const negLabel   = d.negotiable === 'Yes' ? 'Negotiable' : d.negotiable === 'No' ? 'Fixed Price' : 'Partly Neg.';
+      return `
+        <div class="deal-card" id="dc-${d.id}">
+          <div class="dc-top">
+            <div class="dc-crop">🌾 ${d.crop || '—'}${d.variety ? ' <small style="font-weight:400;font-size:.78rem;opacity:.7">· ' + d.variety + '</small>' : ''}</div>
+            <div class="dc-badges">
+              <span class="grade-badge">${d.grade || '—'}</span>
+              <span class="neg-badge">${negLabel}</span>
+            </div>
+          </div>
+
+          <div class="dc-price">
+            ₹${Number(d.price).toLocaleString('en-IN')}
+            <span>${d.priceUnit || 'Per Quintal'}</span>
+          </div>
+
+          <div class="dc-dealer">
+            <div class="dc-dealer-icon">🏪</div>
+            <div>
+              <div class="dc-dealer-name">${d.dealerName || 'Dealer'}</div>
+              <div class="dc-dealer-cat">${d.dealerCity ? d.dealerCity + ', ' + d.dealerState : (d.dealerState || '')}</div>
+            </div>
+          </div>
+
+          <div class="dc-meta">
+            <span class="dc-meta-chip">📦 ${d.qty} ${d.unit || 'Quintal'}</span>
+            <span class="dc-meta-chip">📍 ${d.city}, ${d.state}</span>
+            <span class="dc-meta-chip">🚚 ${d.delivery || '—'}</span>
+            <span class="dc-meta-chip">🗓️ ${postedDate}</span>
+            ${d.deadline ? `<span class="dc-deadline">⏰ Valid till ${new Date(d.deadline).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</span>` : ''}
+            ${d.contact  ? `<span class="dc-meta-chip">📞 ${d.contact}</span>` : ''}
+            ${d.srcStates && d.srcStates !== 'Any' ? `<span class="dc-meta-chip">🗺 From: ${d.srcStates}</span>` : ''}
+          </div>
+
+          ${d.notes ? `<div class="dc-notes">📌 ${d.notes}</div>` : ''}
+
+          <div class="dc-actions">
+            <button class="btn-interested ${interested ? 'done' : ''}"
+              id="ibtn-${d.id}"
+              onclick="expressInterest('${d.id}')"
+              ${interested ? 'disabled' : ''}>
+              ${interested ? '✅ Interested' : '👍 I\'m Interested'}
+            </button>
+            <button class="btn-skip" onclick="skipDeal('${d.id}')">👎 Skip</button>
+          </div>
+
+          <div class="interest-done-msg ${interested ? 'show' : ''}" id="iconf-${d.id}">
+            ✅ Interest noted! The dealer will contact you on your registered details.
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── EXPRESS INTEREST ──
+  function expressInterest(dealId) {
+    const user = getUser();
+
+    if (!myInterests.includes(dealId)) {
+      myInterests.push(dealId);
+      localStorage.setItem('ks_farmer_interests', JSON.stringify(myInterests));
+    }
+
+    const stored = JSON.parse(localStorage.getItem('ks_posted_deals') || '[]');
+    const idx = stored.findIndex(function(d){ return d.id === dealId; });
+    if (idx > -1) {
+      if (!stored[idx].interests) stored[idx].interests = [];
+      const farmerEntry = {
+        farmerName:     user.name     || user.username || 'Farmer',
+        farmerUsername: user.username || '',
+        phone:          user.phone    || '',
+        state:          user.state    || '',
+        crop:           user.crop_type|| '',
+        time:           new Date().toISOString()
+      };
+      if (!stored[idx].interests.find(function(i){ return i.farmerUsername === farmerEntry.farmerUsername; })) {
+        stored[idx].interests.push(farmerEntry);
+      }
+      localStorage.setItem('ks_posted_deals', JSON.stringify(stored));
+    }
+
+    fetch(API + '/dealer/deals/' + dealId + '/interest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
+      body: JSON.stringify({
+        farmerName:     user.name     || user.username || 'Farmer',
+        farmerUsername: user.username || '',
+        phone:          user.phone    || '',
+        state:          user.state    || '',
+        crop:           user.crop_type|| ''
+      })
+    }).catch(function(){});
+
+    const btn  = document.getElementById('ibtn-' + dealId);
+    const conf = document.getElementById('iconf-' + dealId);
+    if (btn)  { btn.textContent = '✅ Interested'; btn.disabled = true; btn.classList.add('done'); }
+    if (conf) conf.classList.add('show');
+
+    updateStats();
+  }
+
+  // ── SKIP DEAL ──
+  function skipDeal(dealId) {
+    const card = document.getElementById('dc-' + dealId);
+    if (!card) return;
+    card.style.transition = 'opacity .3s, transform .3s';
+    card.style.opacity    = '0';
+    card.style.transform  = 'scale(.96)';
+    setTimeout(function(){ card.remove(); }, 320);
+  }
+
+  // ── RENDER MY INTERESTS ──
+  function renderMyInterests() {
+    const listEl = document.getElementById('myIntList');
+    const intDeals = allDeals.filter(function(d){ return myInterests.includes(d.id); });
+
+    document.getElementById('myIntCount').textContent = intDeals.length + ' deal' + (intDeals.length !== 1 ? 's' : '');
+
+    if (intDeals.length === 0) {
+      listEl.innerHTML = `
+        <div class="empty-state">
+          <div class="ei">💼</div>
+          <h3>No interests yet</h3>
+          <p>Browse dealer deals and click "I'm Interested" to see them here.</p>
+        </div>`;
+      return;
+    }
+
+    listEl.innerHTML = intDeals.map(function(d) {
+      const negLabel = d.negotiable === 'Yes' ? 'Negotiable' : d.negotiable === 'No' ? 'Fixed' : 'Partly Neg.';
+      return `
+        <div class="my-int-card">
+          <div class="mic-top">
+            <div class="mic-crop">🌾 ${d.crop}${d.variety ? ' · ' + d.variety : ''} <span class="grade-badge" style="font-size:.65rem;margin-left:6px;">${d.grade}</span></div>
+            <button class="btn-withdraw" onclick="withdrawInterest('${d.id}')">Withdraw</button>
+          </div>
+          <div class="mic-price-row">
+            <div class="mic-price">₹${Number(d.price).toLocaleString('en-IN')} <small>${d.priceUnit || 'Per Quintal'}</small></div>
+            <span style="font-size:.75rem;color:var(--muted)">${negLabel}</span>
+          </div>
+          <div class="dc-meta" style="margin-bottom:12px;">
+            <span class="dc-meta-chip">📦 ${d.qty} ${d.unit}</span>
+            <span class="dc-meta-chip">📍 ${d.city}, ${d.state}</span>
+            ${d.deadline ? `<span class="dc-deadline">⏰ Valid till ${new Date(d.deadline).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</span>` : ''}
+          </div>
+          <div class="mic-dealer-info">
+            <div class="mic-dealer-title">🏪 Dealer Details</div>
+            <div class="mic-dealer-name">${d.dealerName || 'Dealer'}</div>
+            <div class="mic-dealer-meta">
+              📍 ${d.dealerCity ? d.dealerCity + ', ' : ''}${d.dealerState || '—'}
+              ${d.contact ? ' &nbsp;|&nbsp; 📞 ' + d.contact : ''}
+              ${d.delivery ? '<br/>🚚 ' + d.delivery : ''}
+            </div>
+          </div>
+          ${d.notes ? `<div class="dc-notes" style="margin-bottom:0">📌 ${d.notes}</div>` : ''}
+        </div>`;
+    }).join('');
+  }
+
+  // ── WITHDRAW INTEREST ──
+  function withdrawInterest(dealId) {
+    if (!confirm('Withdraw your interest from this deal?')) return;
+    myInterests = myInterests.filter(function(id){ return id !== dealId; });
+    localStorage.setItem('ks_farmer_interests', JSON.stringify(myInterests));
+
+    const stored = JSON.parse(localStorage.getItem('ks_posted_deals') || '[]');
+    const idx = stored.findIndex(function(d){ return d.id === dealId; });
+    if (idx > -1 && stored[idx].interests) {
+      const user = getUser();
+      stored[idx].interests = stored[idx].interests.filter(function(i){
+        return i.farmerUsername !== (user.username || '');
+      });
+      localStorage.setItem('ks_posted_deals', JSON.stringify(stored));
+    }
+
+    fetch(API + '/dealer/deals/' + dealId + '/interest', {
+      method: 'DELETE',
+      headers: { 'Authorization': 'Bearer ' + getToken() }
+    }).catch(function(){});
+
+    updateStats();
+    renderMyInterests();
+  }
+
+  // ── INIT ──
+  window.addEventListener('load', function(){
+    loadDeals();
+  });
+</script>
+</body>
+</html>

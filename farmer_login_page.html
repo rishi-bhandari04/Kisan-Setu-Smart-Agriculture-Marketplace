@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kisan Setu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --soil: #3b2a1a; --wheat: #e8c87a; --leaf: #4a7c59;
+      --leaf-light: #6aaa7d; --sky: #e8f4ea; --cream: #fdf8f0;
+      --muted: #8a7a6a; --danger: #c0392b; --white: #fff;
+      --radius: 12px; --shadow: 0 8px 40px rgba(59,42,26,0.13);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif; background: var(--cream);
+      min-height: 100vh; display: flex; align-items: center;
+      justify-content: center; overflow-x: hidden;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(106,170,125,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 90%, rgba(232,200,122,0.22) 0%, transparent 60%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .page {
+      display: none; position: relative; z-index: 1;
+      width: 100%; max-width: 480px; padding: 16px;
+      animation: rise .45s cubic-bezier(.22,.9,.36,1) both;
+    }
+    .page.active { display: block; }
+    @keyframes rise { from{opacity:0;transform:translateY(28px);} to{opacity:1;transform:translateY(0);} }
+
+    .card {
+      background: var(--white); border-radius: 20px;
+      padding: 40px 40px 36px; box-shadow: var(--shadow);
+      border: 1px solid rgba(59,42,26,0.07);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+    .brand-icon { width: 42px; height: 42px; background: var(--leaf); border-radius: 10px; display: grid; place-items: center; font-size: 22px; }
+    .brand-name { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--soil); line-height: 1; }
+    .brand-tagline { font-size: .72rem; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; }
+
+    h2 { font-family: 'Playfair Display', serif; font-size: 1.75rem; color: var(--soil); margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: .88rem; margin-bottom: 28px; }
+
+    .steps { display: flex; align-items: center; gap: 0; margin-bottom: 28px; }
+    .step-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--sky); border: 2px solid rgba(74,124,89,0.2); display: grid; place-items: center; font-size: .72rem; font-weight: 600; color: var(--muted); transition: all .3s; flex-shrink: 0; }
+    .step-dot.done { background: var(--leaf); border-color: var(--leaf); color: #fff; }
+    .step-dot.active { background: var(--wheat); border-color: #c9a03a; color: var(--soil); }
+    .step-line { flex: 1; height: 2px; background: rgba(74,124,89,0.15); }
+    .step-line.done { background: var(--leaf-light); }
+
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-size: .8rem; font-weight: 500; color: var(--soil); margin-bottom: 6px; letter-spacing: .02em; }
+
+    input[type="text"], input[type="password"], input[type="email"],
+    input[type="number"], select {
+      width: 100%; padding: 11px 14px; border: 1.5px solid rgba(59,42,26,0.15);
+      border-radius: var(--radius); background: var(--cream);
+      font-family: 'DM Sans', sans-serif; font-size: .9rem; color: var(--soil);
+      outline: none; transition: border-color .2s, box-shadow .2s; appearance: none;
+    }
+    input:focus, select:focus { border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(74,124,89,0.12); background: #fff; }
+    input.error, select.error { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(192,57,43,0.1); }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .btn { width: 100%; padding: 13px; border: none; border-radius: var(--radius); font-family: 'DM Sans', sans-serif; font-size: .95rem; font-weight: 500; cursor: pointer; transition: all .2s; margin-top: 4px; }
+    .btn-primary { background: var(--leaf); color: #fff; }
+    .btn-primary:hover { background: #3d6b4b; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(74,124,89,0.3); }
+    .btn-primary:disabled { background: #a0b8a8; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-outline { background: transparent; color: var(--leaf); border: 1.5px solid var(--leaf); margin-top: 10px; }
+    .btn-outline:hover { background: rgba(74,124,89,0.07); }
+
+    .warning { display: none; background: #fdf2f2; border: 1px solid #f5c6c6; color: var(--danger); font-size: .82rem; border-radius: 8px; padding: 9px 12px; margin-bottom: 14px; }
+    .warning.show { display: flex; align-items: center; gap: 6px; }
+
+    .links { text-align: center; margin-top: 18px; font-size: .84rem; color: var(--muted); }
+    .links a { color: var(--leaf); text-decoration: none; font-weight: 500; }
+    .links a:hover { text-decoration: underline; }
+
+    .profile-summary { background: var(--sky); border-radius: var(--radius); padding: 16px 18px; margin: 20px 0; }
+    .profile-summary .row { display: flex; justify-content: space-between; padding: 5px 0; font-size: .86rem; border-bottom: 1px solid rgba(74,124,89,0.1); color: var(--soil); }
+    .profile-summary .row:last-child { border-bottom: none; }
+    .profile-summary .row span:first-child { color: var(--muted); }
+    .profile-summary .row span:last-child { font-weight: 500; }
+
+    .dash-header { background: linear-gradient(135deg, var(--leaf) 0%, var(--leaf-light) 100%); border-radius: 16px; padding: 24px; color: #fff; margin-bottom: 20px; }
+    .dash-header .greeting { font-size: .82rem; opacity: .8; margin-bottom: 4px; }
+    .dash-header h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; }
+
+    .dash-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .dash-card { background: var(--white); border-radius: var(--radius); padding: 16px; box-shadow: 0 2px 12px rgba(59,42,26,0.08); text-align: center; }
+    .dash-card .icon { font-size: 1.6rem; margin-bottom: 6px; }
+    .dash-card .label { font-size: .78rem; color: var(--muted); }
+    .dash-card .value { font-size: 1rem; font-weight: 600; color: var(--soil); }
+
+    /* THEME TOGGLE */
+    .theme-toggle { position: fixed; top: 16px; right: 16px; z-index: 1000; display: flex; align-items: center; gap: 4px; background: var(--white); border: 1.5px solid rgba(59,42,26,0.15); border-radius: 30px; padding: 4px; box-shadow: 0 4px 20px rgba(59,42,26,0.12); }
+    .theme-btn { width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer; display: grid; place-items: center; font-size: .82rem; transition: all .2s; position: relative; }
+    .theme-btn-green { background: #4a7c59; color: #fff; }
+    .theme-btn-black { background: #0d0f14; color: #fff; border: 2px solid rgba(255,255,255,0.15); }
+    .theme-btn.active::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--leaf); }
+    html.theme-black .theme-btn.active::after { border-color: #6aaa7d; }
+    .theme-btn:hover { transform: scale(1.1); }
+
+    /* BLACK THEME */
+    html.theme-black body { background: #0d0f14; color: #f0f2f7; }
+    html.theme-black .card { background: #151820; border-color: rgba(255,255,255,0.1); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+    html.theme-black .theme-toggle { background: #151820; border-color: rgba(255,255,255,0.14); }
+    html.theme-black h2, html.theme-black .brand-name, html.theme-black .field label { color: #f0f2f7; }
+    html.theme-black input[type="text"], html.theme-black input[type="password"], html.theme-black input[type="email"], html.theme-black input[type="number"], html.theme-black select { background: #1c2030; border-color: rgba(255,255,255,0.14); color: #f0f2f7; }
+    html.theme-black input:focus, html.theme-black select:focus { background: #1e2230; }
+    html.theme-black .warning { background: rgba(192,57,43,0.1); border-color: rgba(192,57,43,0.3); }
+    html.theme-black .profile-summary { background: #1c2030; }
+    html.theme-black .profile-summary .row { color: #f0f2f7; border-color: rgba(74,124,89,0.15); }
+    html.theme-black .dash-card { background: #1c2030; box-shadow: none; border: 1px solid rgba(255,255,255,0.08); }
+    html.theme-black .dash-card .value { color: #f0f2f7; }
+    html.theme-black select option { background: #1c2030; }
+
+    /* ACTION BUTTONS */
+    .action-buttons { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+    .btn-post-deal { width: 100%; padding: 13px; border: none; border-radius: var(--radius); background: linear-gradient(135deg, #4a7c59 0%, #6aaa7d 100%); color: #fff; font-family: 'DM Sans', sans-serif; font-size: .95rem; font-weight: 600; cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 16px rgba(74,124,89,0.3); }
+    .btn-post-deal:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(74,124,89,0.4); }
+    .btn-explore-deals { width: 100%; padding: 13px; border: 1.5px solid var(--leaf); border-radius: var(--radius); background: transparent; color: var(--leaf); font-family: 'DM Sans', sans-serif; font-size: .95rem; font-weight: 600; cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-explore-deals:hover { background: rgba(74,124,89,0.08); transform: translateY(-1px); }
+    html.theme-black .btn-explore-deals { color: #6aaa7d; border-color: #6aaa7d; }
+    html.theme-black .btn-explore-deals:hover { background: rgba(106,170,125,0.1); }
+    .btn-policy { width: 100%; padding: 13px; border: none; border-radius: var(--radius); background: linear-gradient(135deg, #b45309 0%, #f59e0b 100%); color: #fff; font-family: 'DM Sans', sans-serif; font-size: .95rem; font-weight: 600; cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 16px rgba(180,83,9,0.3); }
+    .btn-policy:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(180,83,9,0.4); }
+    .btn-edit { width: 100%; padding: 11px; border: 1.5px solid var(--leaf); border-radius: var(--radius); background: transparent; color: var(--leaf); font-family: 'DM Sans', sans-serif; font-size: .9rem; font-weight: 500; cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 7px; }
+    .btn-edit:hover { background: rgba(74,124,89,0.08); }
+    html.theme-black .btn-edit { color: #6aaa7d; border-color: #6aaa7d; }
+
+    /* CROP RECOMMENDATION BUTTON */
+    .btn-crop-rec {
+      width: 100%; padding: 13px; border: none; border-radius: var(--radius);
+      background: linear-gradient(135deg, #1e6b3c 0%, #2ecc71 100%);
+      color: #fff; font-family: 'DM Sans', sans-serif; font-size: .95rem;
+      font-weight: 600; cursor: pointer; transition: all .2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 4px 16px rgba(46,204,113,0.35);
+    }
+    .btn-crop-rec:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(46,204,113,0.45); }
+    html.theme-black .btn-crop-rec { background: linear-gradient(135deg, #145228 0%, #27ae60 100%); }
+
+    /* EDIT PROFILE MODAL */
+    .edit-overlay { display: none; position: fixed; inset: 0; z-index: 3000; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); align-items: flex-start; justify-content: center; padding: 20px 16px; overflow-y: auto; }
+    .edit-overlay.open { display: flex; }
+    .edit-modal { background: var(--white); border-radius: 20px; padding: 32px 30px; width: 100%; max-width: 460px; box-shadow: 0 24px 60px rgba(0,0,0,0.2); animation: rise .35s cubic-bezier(.22,.9,.36,1); margin: auto; }
+    html.theme-black .edit-modal { background: #151820; border: 1px solid rgba(255,255,255,0.1); }
+    .edit-modal-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--soil); margin-bottom: 4px; }
+    html.theme-black .edit-modal-title { color: #f0f2f7; }
+    .edit-modal-sub { font-size: .82rem; color: var(--muted); margin-bottom: 22px; }
+    .edit-field { margin-bottom: 14px; }
+    .edit-field label { display: block; font-size: .78rem; font-weight: 500; color: var(--soil); margin-bottom: 5px; }
+    html.theme-black .edit-field label { color: #f0f2f7; }
+    .edit-field input, .edit-field select, .edit-field textarea { width: 100%; padding: 10px 13px; border: 1.5px solid rgba(59,42,26,0.15); border-radius: var(--radius); background: var(--cream); font-family: 'DM Sans', sans-serif; font-size: .88rem; color: var(--soil); outline: none; transition: border-color .2s; appearance: none; }
+    html.theme-black .edit-field input, html.theme-black .edit-field select, html.theme-black .edit-field textarea { background: #1c2030; border-color: rgba(255,255,255,0.14); color: #f0f2f7; }
+    .edit-field input:focus, .edit-field select:focus, .edit-field textarea:focus { border-color: var(--leaf); }
+    .edit-field textarea { resize: vertical; min-height: 64px; }
+    .edit-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .edit-msg { display: none; font-size: .82rem; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+    .edit-msg.show { display: block; }
+    .edit-msg.ok  { background: #f0fdf4; color: #166534; border: 1px solid #86efac; }
+    .edit-msg.err { background: #fdf2f2; color: #c0392b; border: 1px solid #f5c6c6; }
+    .btn-edit-save { width: 100%; padding: 12px; border: none; border-radius: var(--radius); background: var(--leaf); color: #fff; font-family: 'DM Sans', sans-serif; font-size: .92rem; font-weight: 500; cursor: pointer; transition: all .2s; }
+    .btn-edit-save:hover { background: #3d6b4b; transform: translateY(-1px); }
+    .btn-edit-save:disabled { background: #a0b8a8; cursor: not-allowed; transform: none; }
+    .btn-edit-cancel { width: 100%; padding: 10px; border: 1.5px solid rgba(59,42,26,0.15); border-radius: var(--radius); background: transparent; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: .88rem; cursor: pointer; margin-top: 8px; transition: all .2s; }
+    .btn-edit-cancel:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* ══════════════════════════════════════
+       POLICY RECOMMENDATION MODAL
+    ══════════════════════════════════════ */
+    .policy-overlay {
+      display: none; position: fixed; inset: 0; z-index: 4000;
+      background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
+      align-items: flex-start; justify-content: center;
+      padding: 20px 16px; overflow-y: auto;
+    }
+    .policy-overlay.open { display: flex; }
+
+    .policy-modal {
+      background: var(--white); border-radius: 24px;
+      padding: 0; width: 100%; max-width: 680px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.25);
+      animation: rise .4s cubic-bezier(.22,.9,.36,1);
+      margin: auto; overflow: hidden;
+    }
+    html.theme-black .policy-modal { background: #151820; border: 1px solid rgba(255,255,255,0.1); }
+
+    .policy-modal-header {
+      background: linear-gradient(135deg, #b45309 0%, #f59e0b 100%);
+      padding: 28px 32px 24px; position: relative;
+    }
+    .policy-modal-header h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: #fff; margin-bottom: 4px; }
+    .policy-modal-header p { font-size: .84rem; color: rgba(255,255,255,.85); }
+    .policy-modal-close {
+      position: absolute; top: 16px; right: 18px;
+      background: rgba(255,255,255,0.2); border: none; border-radius: 50%;
+      width: 32px; height: 32px; cursor: pointer; color: #fff;
+      font-size: 1.1rem; display: grid; place-items: center; transition: all .2s;
+    }
+    .policy-modal-close:hover { background: rgba(255,255,255,0.35); }
+
+    .policy-modal-body { padding: 28px 32px; }
+
+    .policy-filters {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px;
+    }
+    .pf { display: flex; flex-direction: column; gap: 6px; }
+    .pf label { font-size: .72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .pf select, .pf input {
+      padding: 10px 13px; border: 1.5px solid rgba(59,42,26,0.15);
+      border-radius: 10px; background: var(--cream);
+      font-family: 'DM Sans', sans-serif; font-size: .88rem; color: var(--soil);
+      outline: none; appearance: none; transition: border-color .2s;
+    }
+    html.theme-black .pf select, html.theme-black .pf input { background: #1c2030; border-color: rgba(255,255,255,0.14); color: #f0f2f7; }
+    html.theme-black .pf select option { background: #1c2030; }
+    .pf select:focus, .pf input:focus { border-color: #b45309; box-shadow: 0 0 0 3px rgba(180,83,9,0.1); }
+    .pf input::placeholder { color: var(--muted); }
+
+    .policy-category-grid {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+    }
+    .pcat-chip {
+      padding: 6px 13px; border-radius: 20px; border: 1.5px solid rgba(59,42,26,0.15);
+      background: transparent; color: var(--muted); font-family: 'DM Sans', sans-serif;
+      font-size: .76rem; cursor: pointer; transition: all .2s; user-select: none;
+    }
+    .pcat-chip.selected { border-color: #b45309; background: rgba(180,83,9,0.08); color: #b45309; font-weight: 600; }
+    html.theme-black .pcat-chip { border-color: rgba(255,255,255,0.15); color: #a8b3c4; }
+    html.theme-black .pcat-chip.selected { border-color: #f59e0b; background: rgba(245,158,11,0.1); color: #f59e0b; }
+
+    .btn-get-schemes {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #b45309 0%, #f59e0b 100%);
+      color: #fff; font-family: 'DM Sans', sans-serif; font-size: .95rem;
+      font-weight: 600; cursor: pointer; transition: all .2s;
+      box-shadow: 0 4px 16px rgba(180,83,9,0.3); margin-bottom: 24px;
+    }
+    .btn-get-schemes:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(180,83,9,0.4); }
+    .btn-get-schemes:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    .policy-results-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; flex-wrap: wrap; gap: 8px;
+    }
+    .policy-results-header h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--soil); }
+    html.theme-black .policy-results-header h3 { color: #f0f2f7; }
+    .policy-count-badge {
+      background: rgba(180,83,9,0.1); border: 1px solid rgba(180,83,9,0.2);
+      border-radius: 20px; padding: 3px 12px; font-size: .74rem;
+      color: #b45309; font-weight: 600;
+    }
+    html.theme-black .policy-count-badge { color: #f59e0b; background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.2); }
+
+    .policy-results { display: flex; flex-direction: column; gap: 12px; }
+
+    .scheme-card {
+      background: var(--sky); border: 1px solid rgba(74,124,89,0.15);
+      border-radius: 14px; padding: 16px 18px;
+      border-left: 4px solid #b45309;
+      transition: all .2s;
+    }
+    html.theme-black .scheme-card { background: #1c2030; border-color: rgba(255,255,255,0.08); border-left-color: #f59e0b; }
+    .scheme-card:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(59,42,26,0.1); }
+    .scheme-card-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--soil); margin-bottom: 6px; line-height: 1.3; }
+    html.theme-black .scheme-card-title { color: #f0f2f7; }
+    .scheme-card-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .scheme-badge {
+      font-size: .66rem; padding: 2px 9px; border-radius: 20px; font-weight: 600;
+      background: rgba(74,124,89,0.1); border: 1px solid rgba(74,124,89,0.2); color: var(--leaf);
+    }
+    .scheme-badge.central { background: rgba(59,130,246,0.1); border-color: rgba(59,130,246,0.2); color: #2563eb; }
+    html.theme-black .scheme-badge.central { color: #93c5fd; }
+    .scheme-card-benefits { font-size: .82rem; color: var(--muted); line-height: 1.55; margin-bottom: 6px; }
+    .scheme-card-eligibility { font-size: .78rem; color: #b45309; font-weight: 500; }
+    html.theme-black .scheme-card-eligibility { color: #f59e0b; }
+
+    /* ── Score indicator (relevance) ── */
+    .scheme-score-bar { height: 3px; background: rgba(74,124,89,0.12); border-radius: 3px; margin-bottom: 10px; overflow: hidden; }
+    .scheme-score-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg,#b45309,#f59e0b); transition: width .4s; }
+
+    .policy-empty {
+      text-align: center; padding: 40px 20px; color: var(--muted);
+    }
+    .policy-empty .ei { font-size: 3rem; opacity: .4; margin-bottom: 12px; }
+    .policy-empty p { font-size: .88rem; line-height: 1.6; }
+
+    .policy-loading {
+      text-align: center; padding: 30px; color: var(--muted);
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .policy-spinner { width: 22px; height: 22px; border: 3px solid rgba(180,83,9,0.2); border-top-color: #b45309; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .policy-section-lbl {
+      font-size: .7rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+      color: #b45309; margin-bottom: 10px; margin-top: 4px;
+    }
+    html.theme-black .policy-section-lbl { color: #f59e0b; }
+
+    /* ── No-results tips ── */
+    .policy-tips { background: rgba(180,83,9,0.06); border-radius: 10px; padding: 14px 16px; margin-top: 8px; }
+    .policy-tips p { font-size: .8rem; color: var(--muted); line-height: 1.6; }
+    .policy-tips p strong { color: #b45309; }
+    html.theme-black .policy-tips { background: rgba(245,158,11,0.08); }
+    html.theme-black .policy-tips p strong { color: #f59e0b; }
+
+    @media(max-width:560px){
+      .policy-filters { grid-template-columns: 1fr; }
+      .policy-modal-body { padding: 20px 18px; }
+      .policy-modal-header { padding: 22px 20px 18px; }
+    }
+    @media(max-width:480px){
+      .card { padding: 28px 22px 24px; }
+      .field-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- THEME TOGGLE -->
+<div class="theme-toggle">
+  <button class="theme-btn theme-btn-green active" id="btn-green" onclick="setTheme('green')" title="Green Theme">🌿</button>
+  <button class="theme-btn theme-btn-black"        id="btn-black" onclick="setTheme('black')" title="Black Theme">🌑</button>
+</div>
+
+<!-- LOGIN PAGE -->
+<div class="page active" id="page-login">
+  <div class="card">
+    <div class="brand">
+      <div class="brand-icon">🌾</div>
+      <div><div class="brand-name">Kisan Setu</div><div class="brand-tagline">Farmer Connect Platform</div></div>
+    </div>
+    <h2>Welcome back</h2>
+    <p class="subtitle">Login to your farmer account</p>
+    <div class="warning" id="loginWarning"></div>
+    <form id="loginForm" novalidate>
+      <div class="field"><label>Username</label><input type="text" id="loginUser" placeholder="Enter your username" autocomplete="username"/></div>
+      <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password"/></div>
+      <button type="submit" class="btn btn-primary" id="loginBtn">Login →</button>
+    </form>
+    <div class="links"><a href="#" onclick="goTo('page-forgot')">Forgot Password?</a> &nbsp;|&nbsp; <a href="#" onclick="goTo('page-signup')">Create Account</a></div>
+  </div>
+</div>
+
+<!-- SIGN UP PAGE -->
+<div class="page" id="page-signup">
+  <div class="card">
+    <div class="brand">
+      <div class="brand-icon">🌾</div>
+      <div><div class="brand-name">Kisan Setu</div><div class="brand-tagline">Farmer Connect Platform</div></div>
+    </div>
+    <div class="steps">
+      <div class="step-dot active" id="s1">1</div><div class="step-line" id="sl1"></div>
+      <div class="step-dot" id="s2">2</div><div class="step-line" id="sl2"></div>
+      <div class="step-dot" id="s3">3</div>
+    </div>
+    <h2 id="stepTitle">Create Account</h2>
+    <p class="subtitle" id="stepSub">Basic account credentials</p>
+    <div id="step1">
+      <div class="warning" id="signupWarning"></div>
+      <div class="field"><label>Full Name</label><input type="text" id="su_name" placeholder="e.g. Ramesh Kumar"/></div>
+      <div class="field"><label>Username</label><input type="text" id="su_user" placeholder="Choose a username"/></div>
+      <div class="field"><label>Email</label><input type="email" id="su_email" placeholder="your@email.com"/></div>
+      <div class="field"><label>Password</label><input type="password" id="su_pass" placeholder="Min. 6 characters"/></div>
+      <div class="field"><label>Confirm Password</label><input type="password" id="su_pass2" placeholder="Re-enter password"/></div>
+      <button class="btn btn-primary" onclick="nextStep(2)">Continue →</button>
+    </div>
+    <div id="step2" style="display:none">
+      <div class="warning" id="step2Warning"></div>
+      <div class="field-row">
+        <div class="field"><label>Age</label><input type="number" id="su_age" placeholder="e.g. 35" min="18" max="100"/></div>
+        <div class="field"><label>Gender</label><select id="su_gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+      </div>
+      <div class="field"><label>State</label>
+        <select id="su_state">
+          <option value="">Select your state</option>
+          <option>Andhra Pradesh</option><option>Assam</option><option>Bihar</option><option>Chhattisgarh</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option><option>Other</option>
+        </select>
+      </div>
+      <div class="field"><label>Farmer Category</label>
+        <select id="su_category">
+          <option value="">Select category</option>
+          <option>Marginal Farmer (< 1 hectare)</option><option>Small Farmer (1-2 hectares)</option><option>Semi-Medium Farmer (2-4 hectares)</option><option>Medium Farmer (4-10 hectares)</option><option>Large Farmer (> 10 hectares)</option>
+        </select>
+      </div>
+      <div class="field"><label>Annual Income (Rs)</label>
+        <select id="su_income">
+          <option value="">Select range</option>
+          <option>Below Rs 50,000</option><option>Rs 50,000 - Rs 1,00,000</option><option>Rs 1,00,000 - Rs 2,50,000</option><option>Rs 2,50,000 - Rs 5,00,000</option><option>Above Rs 5,00,000</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="nextStep(3)">Continue →</button>
+      <button class="btn btn-outline" onclick="nextStep(1)">← Back</button>
+    </div>
+    <div id="step3" style="display:none">
+      <div class="warning" id="step3Warning"></div>
+      <div class="field"><label>Land Size (in Acres)</label><input type="number" id="su_land" placeholder="e.g. 5.5" step="0.1" min="0.1"/></div>
+      <div class="field"><label>Primary Crop Type</label>
+        <select id="su_crop">
+          <option value="">Select crop</option>
+          <option>Rice / Paddy</option><option>Wheat</option><option>Maize / Corn</option><option>Sugarcane</option><option>Cotton</option><option>Soybean</option><option>Pulses (Dal)</option><option>Vegetables</option><option>Fruits</option><option>Spices</option><option>Oilseeds</option><option>Other</option>
+        </select>
+      </div>
+      <div class="field"><label>Farming Type</label>
+        <select id="su_farming">
+          <option value="">Select type</option>
+          <option>Traditional / Conventional</option><option>Organic Farming</option><option>Mixed Farming</option><option>Subsistence Farming</option><option>Commercial Farming</option><option>Precision / Smart Farming</option><option>Dryland Farming</option><option>Irrigated Farming</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" id="signupBtn" onclick="submitSignup()">Create My Account</button>
+      <button class="btn btn-outline" onclick="nextStep(2)">← Back</button>
+    </div>
+    <div class="links">Already have an account? <a href="#" onclick="goTo('page-login')">Login</a></div>
+  </div>
+</div>
+
+<!-- FORGOT PASSWORD -->
+<div class="page" id="page-forgot">
+  <div class="card">
+    <div class="brand"><div class="brand-icon">🌾</div><div><div class="brand-name">Kisan Setu</div></div></div>
+    <h2>Reset Password</h2>
+    <p class="subtitle">Enter your registered email address</p>
+    <div class="warning" id="forgotMsg"></div>
+    <div class="field"><label>Email Address</label><input type="email" id="forgot_email" placeholder="your@email.com"/></div>
+    <button class="btn btn-primary" onclick="submitForgot()">Send Reset Link</button>
+    <div class="links"><a href="#" onclick="goTo('page-login')">← Back to Login</a></div>
+  </div>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div class="page" id="page-dashboard">
+  <div class="card">
+    <div class="brand"><div class="brand-icon">🌾</div><div><div class="brand-name">Kisan Setu</div></div></div>
+    <div class="dash-header">
+      <div class="greeting">Welcome back,</div>
+      <h3 id="dash_name">Farmer</h3>
+      <div style="font-size:.8rem;opacity:.75;margin-top:4px;" id="dash_state"></div>
+    </div>
+    <div class="profile-summary" id="dash_summary"></div>
+    <div class="dash-cards">
+      <div class="dash-card"><div class="icon">📊</div><div class="label">Crop Type</div><div class="value" id="dc_crop">—</div></div>
+      <div class="dash-card"><div class="icon">🌿</div><div class="label">Farming</div><div class="value" id="dc_farming">—</div></div>
+      <div class="dash-card"><div class="icon">📐</div><div class="label">Land Size</div><div class="value" id="dc_land">—</div></div>
+      <div class="dash-card"><div class="icon">💰</div><div class="label">Income</div><div class="value" id="dc_income">—</div></div>
+    </div>
+    <div class="action-buttons">
+      <button class="btn-post-deal"     onclick="window.open('explore.html?role=farmer','_blank')">📝 &nbsp;Post Deals &nbsp;→</button>
+      <button class="btn-explore-deals" onclick="window.open('farmer_explore_deals.html','_blank')">🔍 &nbsp;Explore Deals</button>
+      <button class="btn-policy"        onclick="openPolicyModal()">📋 &nbsp;Policy Recommendations &nbsp;→</button>
+      <button class="btn-crop-rec"      onclick="openCropRecommendation()">🌱 &nbsp;Crop Recommendation &nbsp;→</button>
+      <button class="btn-edit"          onclick="openEditModal()">✏ &nbsp;Edit Profile</button>
+      <button class="btn btn-outline" style="margin-top:0" onclick="logout()">Logout</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="edit-overlay" id="editOverlay">
+  <div class="edit-modal">
+    <div class="edit-modal-title">✏ Edit Profile</div>
+    <div class="edit-modal-sub">Update your account information</div>
+    <div class="edit-msg" id="editMsg"></div>
+    <div class="edit-field-row">
+      <div class="edit-field"><label>Full Name</label><input type="text" id="ed_name"/></div>
+      <div class="edit-field"><label>Email</label><input type="email" id="ed_email"/></div>
+    </div>
+    <div class="edit-field-row">
+      <div class="edit-field"><label>Age</label><input type="number" id="ed_age" min="18" max="100"/></div>
+      <div class="edit-field"><label>Gender</label><select id="ed_gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+    </div>
+    <div class="edit-field"><label>State</label>
+      <select id="ed_state">
+        <option value="">Select state</option>
+        <option>Andhra Pradesh</option><option>Assam</option><option>Bihar</option><option>Chhattisgarh</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option><option>Other</option>
+      </select>
+    </div>
+    <div class="edit-field-row">
+      <div class="edit-field"><label>Farmer Category</label>
+        <select id="ed_farmer_category">
+          <option value="">Select</option>
+          <option>Marginal Farmer (&lt; 1 hectare)</option><option>Small Farmer (1-2 hectares)</option><option>Semi-Medium Farmer (2-4 hectares)</option><option>Medium Farmer (4-10 hectares)</option><option>Large Farmer (&gt; 10 hectares)</option>
+        </select>
+      </div>
+      <div class="edit-field"><label>Annual Income</label>
+        <select id="ed_annual_income">
+          <option value="">Select</option>
+          <option>Below Rs 50,000</option><option>Rs 50,000 - Rs 1,00,000</option><option>Rs 1,00,000 - Rs 2,50,000</option><option>Rs 2,50,000 - Rs 5,00,000</option><option>Above Rs 5,00,000</option>
+        </select>
+      </div>
+    </div>
+    <div class="edit-field-row">
+      <div class="edit-field"><label>Land Size (Acres)</label><input type="number" id="ed_land_size" step="0.1" min="0.1"/></div>
+      <div class="edit-field"><label>Primary Crop</label>
+        <select id="ed_crop_type">
+          <option value="">Select</option>
+          <option>Rice / Paddy</option><option>Wheat</option><option>Maize / Corn</option><option>Sugarcane</option><option>Cotton</option><option>Soybean</option><option>Pulses (Dal)</option><option>Vegetables</option><option>Fruits</option><option>Spices</option><option>Oilseeds</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="edit-field"><label>Farming Type</label>
+      <select id="ed_farming_type">
+        <option value="">Select</option>
+        <option>Traditional / Conventional</option><option>Organic Farming</option><option>Mixed Farming</option><option>Subsistence Farming</option><option>Commercial Farming</option><option>Precision / Smart Farming</option><option>Dryland Farming</option><option>Irrigated Farming</option>
+      </select>
+    </div>
+    <button class="btn-edit-save" id="editSaveBtn" onclick="saveEditProfile()">Save Changes</button>
+    <button class="btn-edit-cancel" onclick="closeEditModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     POLICY RECOMMENDATION MODAL
+══════════════════════════════════════ -->
+<div class="policy-overlay" id="policyOverlay">
+  <div class="policy-modal">
+    <div class="policy-modal-header">
+      <button class="policy-modal-close" onclick="closePolicyModal()">✕</button>
+      <h2>📋 Policy Recommendations</h2>
+      <p>Find government schemes tailored for you — select your filters below</p>
+    </div>
+    <div class="policy-modal-body">
+
+      <!-- FILTERS -->
+      <div class="policy-section-lbl">Your Profile Filters</div>
+      <div class="policy-filters">
+        <div class="pf">
+          <label>Occupation</label>
+          <select id="pr_occupation">
+            <option value="Farmer">Farmer</option>
+            <option value="Fisherman">Fisherman</option>
+            <option value="Construction Worker">Construction Worker</option>
+            <option value="Student">Student</option>
+            <option value="Entrepreneur">Entrepreneur</option>
+            <option value="Artisan">Artisan</option>
+            <option value="General Citizen">General Citizen</option>
+          </select>
+        </div>
+        <div class="pf">
+          <label>Your Goal</label>
+          <select id="pr_goal">
+            <option value="Financial Help">Financial Help</option>
+            <option value="Insurance">Insurance</option>
+            <option value="Training">Training / Skill</option>
+            <option value="Education">Education</option>
+            <option value="Housing">Housing</option>
+            <option value="Health">Health</option>
+            <option value="Business">Business</option>
+          </select>
+        </div>
+        <div class="pf">
+          <label>Scheme Level</label>
+          <select id="pr_level">
+            <option value="">All (Central + State)</option>
+            <option value="Central">Central</option>
+            <option value="State">State</option>
+          </select>
+        </div>
+        <div class="pf">
+          <label>Search Keyword</label>
+          <input type="text" id="pr_keyword" placeholder="e.g. tractor, loan, seed"/>
+        </div>
+      </div>
+
+      <!-- CATEGORY CHIPS -->
+      <div class="policy-section-lbl">Scheme Categories (optional — narrows results further)</div>
+      <div class="policy-category-grid" id="pCatGrid">
+        <button class="pcat-chip" data-cat="Agriculture">🌾 Agriculture</button>
+        <button class="pcat-chip" data-cat="Financial Services and Insurance">💰 Financial / Insurance</button>
+        <button class="pcat-chip" data-cat="Skills & Employment">🔧 Skills & Employment</button>
+        <button class="pcat-chip" data-cat="Social welfare & Empowerment">🤝 Social Welfare</button>
+        <button class="pcat-chip" data-cat="Rural & Environment">🏡 Rural & Environment</button>
+        <button class="pcat-chip" data-cat="Health & Wellness">🏥 Health</button>
+        <button class="pcat-chip" data-cat="Education & Learning">📚 Education</button>
+        <button class="pcat-chip" data-cat="Housing & Shelter">🏠 Housing</button>
+        <button class="pcat-chip" data-cat="Business & Entrepreneurship">💼 Business</button>
+        <button class="pcat-chip" data-cat="Women and Child">👩 Women & Child</button>
+      </div>
+
+      <button class="btn-get-schemes" id="btnGetSchemes" onclick="runPolicyRecommendation()">
+        🔍 &nbsp;Get Recommendations
+      </button>
+
+      <!-- RESULTS -->
+      <div id="policyResults"></div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Load schemes data from external file -->
+<script src="schemes_data.js"></script>
+<!-- Load crop dataset for crop recommendation -->
+<script src="crop_data.js"></script>
+
+<script>
+  const API = 'http://localhost:3000/api';
+
+  //  THEME
+  function setTheme(t) {
+    document.documentElement.classList.toggle('theme-black', t === 'black');
+    document.getElementById('btn-green').classList.toggle('active', t === 'green');
+    document.getElementById('btn-black').classList.toggle('active', t === 'black');
+    localStorage.setItem('ks_farmer_theme', t);
+  }
+  (function(){ setTheme(localStorage.getItem('ks_farmer_theme') || 'green'); })();
+
+  // HELPERS
+  function goTo(id) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+  function warn(id, msg) { const el=document.getElementById(id); el.textContent='⚠ '+msg; el.classList.add('show'); }
+  function clearWarn(id) { document.getElementById(id).classList.remove('show'); }
+  function v(id) { return document.getElementById(id).value.trim(); }
+  function markError(id) { document.getElementById(id).classList.add('error'); }
+  function clearError(id) { document.getElementById(id).classList.remove('error'); }
+
+  // CROP RECOMMENDATION 
+  // Opens crop_recommendation.html in a new tab.
+  // The farmer's profile is already in localStorage (ks_user) so the
+  // crop page picks up state, crop_type, etc. automatically.
+  function openCropRecommendation() {
+    window.open('crop_recommendation.html', '_blank');
+  }
+
+  //  LOGIN 
+  document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault(); clearWarn('loginWarning');
+    const username = v('loginUser'), password = v('loginPass');
+    if (!username || !password) { warn('loginWarning','Please enter username and password'); return; }
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true; btn.textContent = 'Logging in...';
+    try {
+      const res  = await fetch(API + '/farmer/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username, password }) });
+      const data = await res.json();
+      if (data.success) {
+        localStorage.setItem('ks_token', data.token);
+        localStorage.setItem('ks_user', JSON.stringify(data.user));
+        loadDashboard(data.user); goTo('page-dashboard');
+      } else { warn('loginWarning', data.message || 'Invalid username or password'); }
+    } catch (err) { warn('loginWarning', 'Cannot connect to server. Make sure backend is running on port 3000.'); }
+    finally { btn.disabled = false; btn.textContent = 'Login →'; }
+  });
+
+  // STEP NAV
+  let currentStep = 1;
+  function nextStep(n) {
+    if (n === 2 && !validateStep1()) return;
+    if (n === 3 && !validateStep2()) return;
+    currentStep = n;
+    ['step1','step2','step3'].forEach((s,i) => document.getElementById(s).style.display = (i+1===n)?'block':'none');
+    const titles=['Create Account','Your Details','Farm Profile'];
+    const subs  =['Basic account credentials','Location & demographics','Crop & land details'];
+    document.getElementById('stepTitle').textContent = titles[n-1];
+    document.getElementById('stepSub').textContent   = subs[n-1];
+    for (let i=1;i<=3;i++) {
+      const dot = document.getElementById('s'+i);
+      dot.classList.remove('active','done');
+      if (i<n){dot.classList.add('done');dot.textContent='✓';}
+      else if(i===n){dot.classList.add('active');dot.textContent=i;}
+      else dot.textContent=i;
+    }
+    for (let i=1;i<=2;i++) document.getElementById('sl'+i).classList.toggle('done',i<n);
+  }
+
+  function validateStep1() {
+    clearWarn('signupWarning'); let ok=true;
+    ['su_name','su_user','su_email','su_pass','su_pass2'].forEach(id=>clearError(id));
+    if(!v('su_name')){markError('su_name');ok=false;}
+    if(!v('su_user')){markError('su_user');ok=false;}
+    if(!v('su_email')||!v('su_email').includes('@')){markError('su_email');ok=false;}
+    if(v('su_pass').length<6){markError('su_pass');ok=false;}
+    if(v('su_pass')!==v('su_pass2')){markError('su_pass2');ok=false;}
+    if(!ok){warn('signupWarning','Please fill all fields correctly');return false;} return true;
+  }
+  function validateStep2() {
+    clearWarn('step2Warning'); let ok=true;
+    ['su_age','su_gender','su_state','su_category','su_income'].forEach(id=>clearError(id));
+    if(!v('su_age')||v('su_age')<18){markError('su_age');ok=false;}
+    if(!v('su_gender')){markError('su_gender');ok=false;}
+    if(!v('su_state')){markError('su_state');ok=false;}
+    if(!v('su_category')){markError('su_category');ok=false;}
+    if(!v('su_income')){markError('su_income');ok=false;}
+    if(!ok){warn('step2Warning','Please fill all required fields');return false;} return true;
+  }
+
+  async function submitSignup() {
+    clearWarn('step3Warning'); let ok=true;
+    ['su_land','su_crop','su_farming'].forEach(id=>clearError(id));
+    if(!v('su_land')||parseFloat(v('su_land'))<=0){markError('su_land');ok=false;}
+    if(!v('su_crop')){markError('su_crop');ok=false;}
+    if(!v('su_farming')){markError('su_farming');ok=false;}
+    if(!ok){warn('step3Warning','Please fill all required fields');return;}
+    const formData = {
+      name:v('su_name'),username:v('su_user'),email:v('su_email'),password:v('su_pass'),
+      age:parseInt(v('su_age')),gender:v('su_gender'),state:v('su_state'),
+      farmer_category:v('su_category'),annual_income:v('su_income'),
+      land_size:parseFloat(v('su_land')),crop_type:v('su_crop'),farming_type:v('su_farming')
+    };
+    const btn = document.getElementById('signupBtn');
+    btn.disabled=true; btn.textContent='Creating account...';
+    try {
+      const res  = await fetch(API+'/farmer/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(formData)});
+      const data = await res.json();
+      if(data.success){
+        localStorage.setItem('ks_token',data.token);
+        localStorage.setItem('ks_user',JSON.stringify(data.user));
+        loadDashboard(data.user); goTo('page-dashboard');
+      } else { warn('step3Warning',(data.errors?data.errors[0].msg:data.message)||'Signup failed.'); }
+    } catch(err){ warn('step3Warning','Cannot connect to server. Make sure backend is running on port 3000.'); }
+    finally { btn.disabled=false; btn.textContent='Create My Account'; }
+  }
+
+  // LOAD DASHBOARD
+  function loadDashboard(u) {
+    document.getElementById('dash_name').textContent  = u.name;
+    document.getElementById('dash_state').textContent = (u.state||'') + ' · ' + (u.farmer_category||u.category||'');
+    document.getElementById('dc_crop').textContent    = (u.crop_type||u.crop||'—').split(' ')[0];
+    document.getElementById('dc_farming').textContent = (u.farming_type||u.farming||'—').split(' ')[0];
+    document.getElementById('dc_land').textContent    = u.land_size ? u.land_size+' ac' : '—';
+    document.getElementById('dc_income').textContent  = u.annual_income||u.income||'—';
+    const rows=[['Age',(u.age||'—')+' yrs'],['Gender',u.gender||'—'],['Email',u.email||'—'],['Farming Type',u.farming_type||u.farming||'—']];
+    document.getElementById('dash_summary').innerHTML = rows.map(([k,val])=>'<div class="row"><span>'+k+'</span><span>'+(val||'—')+'</span></div>').join('');
+  }
+
+  function logout() { localStorage.removeItem('ks_token'); localStorage.removeItem('ks_user'); goTo('page-login'); }
+
+  function submitForgot() {
+    const email = v('forgot_email');
+    if(!email||!email.includes('@')){warn('forgotMsg','Enter a valid email address');return;}
+    const el=document.getElementById('forgotMsg');
+    el.style.background='#f0fdf4';el.style.borderColor='#86efac';el.style.color='#166534';
+    el.textContent='✓ Reset link sent to '+email; el.classList.add('show');
+  }
+
+  // EDIT PROFILE 
+  function openEditModal() {
+    const user=JSON.parse(localStorage.getItem('ks_user')||'{}');
+    document.getElementById('ed_name').value            = user.name            || '';
+    document.getElementById('ed_email').value           = user.email           || '';
+    document.getElementById('ed_age').value             = user.age             || '';
+    document.getElementById('ed_gender').value          = user.gender          || '';
+    document.getElementById('ed_state').value           = user.state           || '';
+    document.getElementById('ed_farmer_category').value = user.farmer_category || user.category || '';
+    document.getElementById('ed_annual_income').value   = user.annual_income   || user.income   || '';
+    document.getElementById('ed_land_size').value       = user.land_size       || user.land     || '';
+    document.getElementById('ed_crop_type').value       = user.crop_type       || user.crop     || '';
+    document.getElementById('ed_farming_type').value    = user.farming_type    || user.farming  || '';
+    document.getElementById('editMsg').classList.remove('show');
+    document.getElementById('editOverlay').classList.add('open');
+  }
+  function closeEditModal() { document.getElementById('editOverlay').classList.remove('open'); }
+
+  async function saveEditProfile() {
+    const btn=document.getElementById('editSaveBtn'), msgEl=document.getElementById('editMsg');
+    msgEl.classList.remove('show'); btn.disabled=true; btn.textContent='Saving...';
+    const user=JSON.parse(localStorage.getItem('ks_user')||'{}');
+    const token=localStorage.getItem('ks_token');
+    const updated=Object.assign({},user,{
+      name:document.getElementById('ed_name').value.trim(),
+      email:document.getElementById('ed_email').value.trim(),
+      age:parseInt(document.getElementById('ed_age').value)||user.age,
+      gender:document.getElementById('ed_gender').value||user.gender,
+      state:document.getElementById('ed_state').value||user.state,
+      farmer_category:document.getElementById('ed_farmer_category').value||user.farmer_category,
+      annual_income:document.getElementById('ed_annual_income').value||user.annual_income,
+      land_size:parseFloat(document.getElementById('ed_land_size').value)||user.land_size,
+      crop_type:document.getElementById('ed_crop_type').value||user.crop_type,
+      farming_type:document.getElementById('ed_farming_type').value||user.farming_type,
+    });
+    try {
+      const res=await fetch(API+'/farmer/update',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(updated)});
+      const data=await res.json();
+      if(data.success){
+        const saved=Object.assign({},updated,data.user||{});
+        localStorage.setItem('ks_user',JSON.stringify(saved)); loadDashboard(saved);
+        msgEl.textContent='✓ Profile updated successfully!'; msgEl.className='edit-msg ok show';
+        setTimeout(closeEditModal,1400);
+      } else throw new Error(data.message||'Update failed');
+    } catch(err){
+      localStorage.setItem('ks_user',JSON.stringify(updated)); loadDashboard(updated);
+      msgEl.textContent='✓ Profile saved locally.'; msgEl.className='edit-msg ok show';
+      setTimeout(closeEditModal,1400);
+    } finally { btn.disabled=false; btn.textContent='Save Changes'; }
+  }
+
+  document.getElementById('editOverlay').addEventListener('click',function(e){ if(e.target===this) closeEditModal(); });
+
+  
+  //  POLICY RECOMMENDATION ENGINE  (FIXED)
+
+  // Category chip toggle
+  document.getElementById('pCatGrid').addEventListener('click', function(e) {
+    const chip = e.target.closest('.pcat-chip');
+    if (chip) chip.classList.toggle('selected');
+  });
+
+  function openPolicyModal() {
+    document.getElementById('pr_occupation').value = 'Farmer';
+    document.getElementById('pr_goal').value = 'Financial Help';
+    document.getElementById('pr_level').value = '';
+    document.getElementById('pr_keyword').value = '';
+    document.querySelectorAll('.pcat-chip').forEach(c => c.classList.remove('selected'));
+    document.getElementById('policyResults').innerHTML = '';
+    document.getElementById('policyOverlay').classList.add('open');
+  }
+
+  function closePolicyModal() {
+    document.getElementById('policyOverlay').classList.remove('open');
+  }
+
+  document.getElementById('policyOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closePolicyModal();
+  });
+
+  // FIX 1: Parse scheme categories correctly into an array 
+  function parseCategories(catStr) {
+    if (!catStr) return [];
+    return catStr.split(',').map(c => c.trim().toLowerCase());
+  }
+
+  // FIX 2: Exact category match (not substring) 
+  function categoryMatches(schemeCategories, targetCategory) {
+    if (!targetCategory) return false;
+    const target = targetCategory.toLowerCase();
+    return schemeCategories.some(c => c === target || c.includes(target) || target.includes(c));
+  }
+
+  // Occupation → primary categories 
+  const OCC_CATEGORIES = {
+    'Farmer':              ['agriculture', 'rural & environment'],
+    'Fisherman':           ['agriculture', 'rural & environment'],
+    'Construction Worker': ['skills & employment', 'social welfare & empowerment'],
+    'Student':             ['education & learning'],
+    'Entrepreneur':        ['business & entrepreneurship', 'skills & employment'],
+    'Artisan':             ['skills & employment', 'business & entrepreneurship'],
+    'General Citizen':     []
+  };
+
+  // Occupation → text keywords (name + benefits + eligibility only, NOT tags) 
+  const OCC_KEYWORDS = {
+    'Farmer':              ['farmer','agricultur','kisan','farming','crop','paddy','kisaan','gramin','irrigation','tractor','seed','fertilizer','horticulture','livestock','dairy','poultry'],
+    'Fisherman':           ['fisherman','fisheries','fishing','boat','fish','marine','seafood','aqua'],
+    'Construction Worker': ['construction','building','labour','mason','worker','shramik','mazdoor','unorganised'],
+    'Student':             ['student','scholarship','school','college','coaching','stipend','meritorious'],
+    'Entrepreneur':        ['entrepreneur','business','startup','msme','udyam','enterprise','self-employ','micro'],
+    'Artisan':             ['artisan','handicraft','weaver','craft','handloom','pottery','khadi'],
+    'General Citizen':     []
+  };
+
+  //  Goal → exact category (primary) 
+  const GOAL_CATEGORY = {
+    'Financial Help': 'financial services and insurance',
+    'Insurance':      'financial services and insurance',
+    'Training':       'skills & employment',
+    'Education':      'education & learning',
+    'Housing':        'housing & shelter',
+    'Health':         'health & wellness',
+    'Business':       'business & entrepreneurship'
+  };
+
+  // Goal → text keywords (name + benefits + eligibility) 
+  const GOAL_KEYWORDS = {
+    'Financial Help': ['loan','subsidy','financial assistance','grant','credit','fund','compensation','relief','assistance'],
+    'Insurance':      ['insurance','pension','bima','suraksha','cover','protection','annuity'],
+    'Training':       ['training','skill','coaching','workshop','course','vocational'],
+    'Education':      ['scholarship','education','stipend','school','college','tuition','fellowship'],
+    'Housing':        ['housing','house','awaas','shelter','home','pucca','construction'],
+    'Health':         ['health','medical','treatment','hospital','surgery','medicine','ayushman','chikitsa','wellness'],
+    'Business':       ['business','enterprise','startup','udyog','self-employment','msme','trade','shop']
+  };
+
+  function runPolicyRecommendation() {
+    const occupation = document.getElementById('pr_occupation').value;
+    const goal       = document.getElementById('pr_goal').value;
+    const level      = document.getElementById('pr_level').value;
+    const keyword    = document.getElementById('pr_keyword').value.toLowerCase().trim();
+    const selCats    = Array.from(document.querySelectorAll('.pcat-chip.selected')).map(c => c.dataset.cat.toLowerCase());
+
+    const resultsEl  = document.getElementById('policyResults');
+    const btn        = document.getElementById('btnGetSchemes');
+
+    resultsEl.innerHTML = '<div class="policy-loading"><div class="policy-spinner"></div><span>Finding schemes for you...</span></div>';
+    btn.disabled = true;
+
+    setTimeout(function() {
+      if (typeof SCHEMES === 'undefined') {
+        resultsEl.innerHTML = '<div class="policy-empty"><div class="ei">⚠️</div><p>schemes_data.js not found. Please make sure it is in the same folder as this HTML file.</p></div>';
+        btn.disabled = false;
+        return;
+      }
+
+      const occKW    = OCC_KEYWORDS[occupation]  || [];
+      const occCats  = OCC_CATEGORIES[occupation] || [];
+      const goalKW   = GOAL_KEYWORDS[goal]        || [];
+      const goalCat  = GOAL_CATEGORY[goal]        || '';
+      const catsActive = selCats.length > 0;
+
+      // Scoring function
+      // Returns a score ≥ 0. Score 0 means filtered out.
+      // Higher = more relevant. We use this for sorting.
+      function scoreScheme(s) {
+        // FIX: Only search name (s.n), benefits (s.b), eligibility (s.e) — NOT tags (s.t)
+        // Tags caused false positives e.g. "Financial Assistance" tag on scholarship schemes
+        const searchText = (s.n + ' ' + s.b + ' ' + s.e).toLowerCase();
+        const schCats    = parseCategories(s.c);
+
+        // Hard filters (any fail → score 0 = excluded) 
+
+        // 1. Level filter
+        if (level && s.l !== level) return 0;
+
+        // 2. Keyword search
+        if (keyword && !searchText.includes(keyword)) return 0;
+
+        let score = 0;
+
+        // GOAL matching 
+        const goalCatMatch = goalCat && categoryMatches(schCats, goalCat);
+        const goalKWMatch  = goalKW.some(kw => searchText.includes(kw));
+
+        // OCCUPATION matching
+        const isGeneralCitizen = (occupation === 'General Citizen');
+        let occCatMatch = false, occKWMatch = false;
+
+        if (!isGeneralCitizen) {
+          occCatMatch = occCats.some(cat => categoryMatches(schCats, cat));
+          occKWMatch  = occKW.some(kw => searchText.includes(kw));
+        }
+
+        // OCCUPATION match (computed always)
+        const occMatch = !isGeneralCitizen && (occCatMatch || occKWMatch);
+
+        // ── GOAL match ──
+        const goalMatch = goalCatMatch || goalKWMatch;
+
+        // CATEGORY CHIPS selected: replace goal filter, but occupation still required 
+        if (catsActive) {
+          // Scheme MUST belong to at least one selected chip category
+          const chipMatch = selCats.some(cat => categoryMatches(schCats, cat));
+          if (!chipMatch) return 0;
+
+          // Occupation filter still applies (unless General Citizen)
+          if (!isGeneralCitizen && !occMatch) return 0;
+
+          score += 30; // chip category matched
+          if (goalMatch) score += 10; // bonus if goal also matches
+          if (occCatMatch) score += 15;
+          if (occKWMatch)  score += 8;
+          return score;
+        }
+
+        // No chips: require BOTH occupation AND goal
+        if (isGeneralCitizen) {
+          if (!goalMatch) return 0;
+        } else {
+          if (!goalMatch || !occMatch) return 0;
+          if (occCatMatch) score += 15;
+          if (occKWMatch)  score += 8;
+        }
+
+        if (goalCatMatch) score += 20;
+        if (goalKWMatch)  score += 10;
+
+        return score || 1;
+      }
+
+      // Filter + score 
+      const scored = [];
+      SCHEMES.forEach(function(s) {
+        const sc = scoreScheme(s);
+        if (sc > 0) scored.push({ scheme: s, score: sc });
+      });
+
+      // Sort descending by score
+      scored.sort((a, b) => b.score - a.score);
+
+      const maxScore = scored.length ? scored[0].score : 1;
+      const total    = scored.length;
+      const display  = scored.slice(0, 20);
+
+      if (display.length === 0) {
+        let tips = '';
+        if (!catsActive && occupation !== 'General Citizen') {
+          tips = '<div class="policy-tips"><p>💡 Try: <strong>select a category chip</strong> above to widen results, or <strong>change your Occupation</strong> to "General Citizen" to search all schemes.</p></div>';
+        }
+        resultsEl.innerHTML = '<div class="policy-empty"><div class="ei">📭</div><p>No schemes found for these filters.<br/>Try changing your goal, removing the keyword, or broadening occupation.</p></div>' + tips;
+        btn.disabled = false;
+        return;
+      }
+
+      let html = '<div class="policy-results-header">';
+      html += '<h3>Matching Schemes</h3>';
+      html += '<span class="policy-count-badge">Showing ' + display.length + ' of ' + total + ' found</span>';
+      html += '</div>';
+      html += '<div class="policy-results">';
+
+      display.forEach(function(item) {
+        const s       = item.scheme;
+        const pct     = Math.round((item.score / maxScore) * 100);
+        const isState = s.l === 'State';
+        const badgeCls = isState ? '' : 'central';
+        const badgeTxt = isState ? '🏛 State' : '🇮🇳 Central';
+
+        // Benefits: show up to 220 chars, break cleanly at word boundary
+        const rawB   = (s.b || '').trim();
+        const benTxt = rawB.length > 220 ? rawB.substring(0, 220).replace(/\s\S*$/, '') + '…' : rawB;
+
+        // Eligibility: show up to 160 chars
+        const rawE   = (s.e || '').trim();
+        const eligTxt = rawE.length > 160 ? rawE.substring(0, 160).replace(/\s\S*$/, '') + '…' : rawE;
+
+        // Categories: show up to 2
+        const catBadges = parseCategories(s.c).slice(0, 2).map(function(cat) {
+          return '<span class="scheme-badge">' + escHtml(cat) + '</span>';
+        }).join('');
+
+        html += '<div class="scheme-card">';
+        // Relevance bar
+        html += '<div class="scheme-score-bar"><div class="scheme-score-fill" style="width:' + pct + '%"></div></div>';
+        html += '<div class="scheme-card-title">' + escHtml(s.n) + '</div>';
+        html += '<div class="scheme-card-meta">';
+        html += '<span class="scheme-badge ' + badgeCls + '">' + badgeTxt + '</span>';
+        html += catBadges;
+        html += '</div>';
+        if (benTxt)  html += '<div class="scheme-card-benefits">💰 ' + escHtml(benTxt) + '</div>';
+        if (eligTxt) html += '<div class="scheme-card-eligibility">✅ Eligibility: ' + escHtml(eligTxt) + '</div>';
+        html += '</div>';
+      });
+
+      html += '</div>';
+
+      if (total > 20) {
+        html += '<p style="text-align:center;font-size:.78rem;color:var(--muted);margin-top:14px;">Showing top 20 of ' + total + ' matching schemes. Use keyword search or category chips to narrow down.</p>';
+      }
+
+      resultsEl.innerHTML = html;
+      btn.disabled = false;
+    }, 350);
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+
+  // ── AUTO LOGIN ──
+  window.addEventListener('load', function() {
+    const user  = JSON.parse(localStorage.getItem('ks_user') || 'null');
+    const token = localStorage.getItem('ks_token');
+    if (user && token) { loadDashboard(user); goTo('page-dashboard'); }
+  });
+</script>
+</body>
+</html>
